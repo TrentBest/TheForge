@@ -25,20 +25,27 @@ That distinction is fundamental:
                          published artifact
                                |
                                v
-                         FSM_COS manifest
+                         FSM_COS
+                  MicroBundle composition
                                |
                                v
                         RuntimeAssembly
-                       /       |        \
-                      /        |         \
-                 AnyApp     WebForge    Server Host
+                               |
+                               v
+                       FSM_Execution
+                    workflow execution
+                               |
+                               v
+                  Host manifestation / UI
 ```
 
 The Forge owns **authoring knowledge**.
 
-FSM_COS owns **runtime composition**.
+FSM_COS owns **MicroBundle composition and RuntimeAssembly construction**.
 
-A host owns the facilities required to make the resulting RuntimeAssembly real.
+FSM_Execution owns **workflow execution**. It consumes the composed runtime/workflow definition; it is not the authoring environment.
+
+A host owns the platform facilities and manifestation required to make the executing RuntimeAssembly observable and interactive.
 
 ## Runtime modification: FSM_API is the reference implementation
 
@@ -49,9 +56,10 @@ FSM_API supports runtime-modifiable FSM definitions and instances, POCO-backed c
 Keep these boundaries distinct:
 
 - **Forge authoring model:** proposed Experience composition and deliberate configuration edits.
-- **FSM_COS:** resolves/composes runtime requests and manifests according to its own contract.
-- **FSM_API:** the runtime state-machine API whose actual mutation and lifecycle capabilities govern live FSM changes.
-- **Host:** provides the execution loop, presentation, and other facilities required by the deployment.
+- **FSM_COS:** resolves MicroBundle requests, composes runtime manifests, and constructs the RuntimeAssembly according to its own contract.
+- **FSM_Execution:** owns workflow execution/orchestration after composition; Forge must prepare definitions and artifacts rather than duplicate this lifecycle.
+- **FSM_API:** the state-machine substrate used by runtime workflows; its actual mutation and lifecycle capabilities govern live FSM changes.
+- **Host:** provides platform facilities and presentation/manifestation for the executing assembly; do not silently assign workflow ownership to a presentation host.
 
 A Forge action that changes a draft is not automatically a live runtime change. A manifest or compilation result is not proof that an active FSM has been modified. When a structural change is deferred by FSM_API, the authoring/runtime UI should represent it as pending until the public API's lifecycle makes the result observable. This repository's current schema inspector is read-only; it does not yet apply configuration edits or perform live FSM mutation.
 
@@ -82,7 +90,7 @@ portable Experience artifact
 Forge validation / normalization / publication
       |
       v
-FSM_COS execution structure
+FSM_COS composition contract and FSM_Execution workflow
 ```
 
 The Forge UI is one authoring client.
