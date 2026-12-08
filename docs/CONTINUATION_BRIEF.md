@@ -15,7 +15,7 @@
 
 ## Product north star
 
-**The Forge authors. FSM_COS composes. The host makes it real.**
+**The Forge authors. FSM_COS composes. FSM_Execution executes. The host manifests the result.**
 
 The Forge is itself an Experience: a provider-neutral authoring environment for assembling, configuring, inspecting, validating, and eventually publishing portable Experiences from versioned MicroBundles. It must not become a mandatory authoring client. External tools and programmatic authors must be able to submit portable artifacts through the same validation path.
 
@@ -31,6 +31,14 @@ The product requirement is a **fully diegetic Forge**: Forge is a place inside t
 - **Host (WebPage/AnyApp/other):** execution loop, presentation, platform facilities, and manifestation of RuntimeAssembly.
 
 Do not blur authored source, runtime configuration payload, runtime manifest, repository artifact, or host presentation. Do not imply that a draft edit or successful manifest compilation changed a live runtime.
+
+## Latest verified checkpoint — 2026-12-08
+
+- PR #9 targets `development`; head `01a254f777ea1aa2efff06448400125456c4c463`; comparison reports 168 commits ahead / 5 behind and `mergeable=false`. Do not merge or retarget as part of this work.
+- PR #14 remains a draft documentation-only proposal targeting `development`; head `7b914d0160fba8cdd9c7ec575af3cad1fe79f7c6`; 2 commits ahead / 5 behind.
+- The architecture wording is aligned: Forge authors; FSM_COS composes; FSM_Execution executes; host manifests the result.
+- MicroBundleDomain 1.0.1 field schema has names, kinds, nested children, defaults, and numeric bounds, but no stable parameter IDs or payload codec contract. Forge's fixture codec is not evidence of a production MicroBundle codec. Keep typed edits editor-only until an owning contract and real consumer-acceptance test exist.
+- No Pages deployment, package publication, merge, branch deletion, or `master` change has been performed.
 
 ## Repository snapshot at time of writing
 
@@ -50,7 +58,7 @@ Keep statuses honest: **Implemented** requires code and relevant tests; **Partia
 
 ### P0 — Make the repository's story trustworthy
 
-- [x] Re-check live branch/PR state before the first Forge documentation commits: working branch was `forge/native-experience-authoring`; PR #9 targets `master`. Re-check again before each later write.
+- [x] Re-check live branch/PR state: PR #9 targets `development`, not `master`. At the 2026-12-08 checkpoint its head is `01a254f777ea1aa2efff06448400125456c4c463`, 168 commits ahead and 5 behind `development`; GitHub reports it as not mergeable. Keep it open and unmerged pending reconciliation.
 - [ ] Read every current documentation file and compare every implementation-status claim against source and tests.
 - [ ] Make the README, documentation index, architecture note, composition design, configuration boundary, and vertical-slice documents agree on current contracts and status.
 - [x] Add this continuation brief and link it from the documentation index.
