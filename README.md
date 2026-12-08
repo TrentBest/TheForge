@@ -2,7 +2,7 @@
 
 <img src="docs/assets/section-dividers/00-identity.svg" alt="" width="100%">
 
-[![Build](https://img.shields.io/github/actions/workflow/status/TrentBest/TheForge/forge.yml?branch=forge/native-experience-authoring&style=flat-square&logo=github)](https://github.com/TrentBest/TheForge/actions)
+[![Build](https://img.shields.io/github/actions/workflow/status/TrentBest/TheForge/forge.yml?branch=development&style=flat-square&logo=github)](https://github.com/TrentBest/TheForge/actions)
 
 ## 01 The problem
 
