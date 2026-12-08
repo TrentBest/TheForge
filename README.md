@@ -36,12 +36,17 @@ The diegetic environment is the product requirement, not a decorative skin or op
                       │
                       ▼
                    FSM_COS
+              composition / assembly
+                      │
+                      ▼
+                FSM_Execution
+               workflow execution
                       │
                       ▼
              host makes it real
 ```
 
-**The Forge authors. FSM_COS composes. The host makes it real.**
+**The Forge authors. FSM_COS composes. FSM_Execution executes. The host manifests the result.**
 
 ## How to explore the work
 
@@ -54,7 +59,8 @@ The diegetic environment is the product requirement, not a decorative skin or op
 - [MicroBundleRepository](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository) — artifact storage and retrieval.
 - [MicroBundleDomain](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain) — neutral MicroBundle definitions.
 - [FSM_API](https://github.com/TrentBest/FSM_API) — the state-machine substrate.
-- [FSM_COS](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS) — runtime composition and assembly.
+- [FSM_COS](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS) — MicroBundle composition and RuntimeAssembly construction.
+- [FSM_Execution](https://github.com/TrentBest/FSM_Execution) — workflow execution after composition.
 
 ---
 
