@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - master
+      - development
       - "forge/**"
       - "mvp/**"
   pull_request:
     branches:
       - master
+      - development
       - "forge/**"
       - "mvp/**"
 
