@@ -239,3 +239,15 @@ At the end of each work session, update this brief with:
 - Added a test proving a portable artifact can enter that submission boundary without using a Forge UI, and updated README/composition docs to distinguish the entry point from the full future pipeline.
 - Exact PR-head commit `7d2ef545af6c18bbdf26ab878ca9731078bf2a47` passed GitHub Actions run [38181620265](https://github.com/TrentBest/TheForge/actions/runs/38181620265), run 282: Restore, Build, and Test all succeeded.
 - The PR remains open/unmerged; no publication or release-gate change was made. The next substantive blocker is still stable parameter-ID ownership and cross-version semantics, not JSON serialization.
+
+
+## Continuation update — nested authoring and real MicroBundle pilot audit (2026-12-08)
+
+- Added an overload of `ForgeExperienceDraft.TrySetFieldValue` that accepts `IReadOnlyList<string>` schema path segments. This supports nested object edits without making dotted field names ambiguous. The implementation resolves the path against the exact-ID/version schema, rejects unknown/ambiguous paths and traversal through scalar fields, validates the rebuilt top-level object, and only then mutates the draft.
+- Added tests for nested object edits, a legal field name containing a dot, numeric-bound rejection preserving the previous value/revision, and scalar-path rejection.
+- Updated `docs/forge-owned-configuration-boundary.md` to reflect nested path support and the remaining distinction between editor-time names and durable parameter identity.
+- Real consumer audit: inspected `TheSingularityWorkshop.Experiences`'s `ForgeMicroBundle` and `ElementMicroBundle`. Both implement `IMicroBundle`, but neither currently declares a configurable `MicroBundleDefinition` nor consumes a configuration payload. ForgeMicroBundle builds a GUI portal in `Load`; ElementMicroBundle exposes an Element definition. Neither is a valid production codec pilot today.
+- The production codec blocker is therefore refined: choose a domain MicroBundle that actually reads configuration from `IMicroBundleLoadContext`, and obtain its owning schema/payload contract. Do not add fake configuration to the Forge portal merely to satisfy a fixture test.
+- Changes on `forge/native-experience-authoring`: `8709aa99798f7af8b63d105e25139bba379784c9` (nested path API), `0791f65b4a62b3437706ad17de0fa9ae8508cd37` (tests), `1e219bd1099fb68f6dd657e217b8b9a55b11d2e7` (documentation).
+- Verification: awaiting GitHub Actions on the exact documentation head; do not call this increment green until the latest commit's build/test run succeeds.
+- Next: (1) verify exact-head CI; (2) find a genuinely configurable MicroBundle and its owner; (3) keep PR #9's branch divergence and the StoryBuilder Pages handoff visible without merging or deploying.
