@@ -240,7 +240,9 @@ The architecture above describes both the direction of the project and capabilit
 
 - A .NET 8 ForgeExperience editor-side model with an identity, name, ontology coordinates, and a flat collection of MicroBundles.
 - MicroBundle descriptors and opaque configuration bytes.
-- Compilation of that model into the current FSM_COS RuntimeManifest contract.
+- A strict, versioned v1 portable Experience JSON artifact serializer with read/write round-trip coverage for the flat Experience model. The envelope carries ordered MicroBundle identity/version/dependency/provider metadata and opaque configuration bytes; it does not persist the draft's typed editor-value dictionary.
+- A revisioned in-memory ForgeExperienceDraft for Experience metadata, composition, opaque payloads, and schema-validated typed field edits, including nested object paths.
+- Compilation of the current editor model into the currently referenced FSM_COS RuntimeManifest contract; this remains a deliberately limited bridge and does not preserve all authored descriptor metadata in the manifest.
 - A read-only MicroBundleSchemaInspector that projects the published MicroBundleDefinition contract into a detached, recursively inspectable snapshot.
 - An immutable typed ForgeFieldValue model for String, Integer, Float, Boolean, and nested Object values.
 - ForgeFieldValueValidator tests for kind mismatches, inclusive numeric bounds, non-finite floats, nested diagnostic paths, unknown fields, and invariant numeric behavior. Missing values are allowed and defaults are not applied.
@@ -250,7 +252,7 @@ The architecture above describes both the direction of the project and capabilit
 
 ### Still design work or future implementation
 
-- A versioned, portable Experience artifact schema and complete serialization round trip.
+- Durable Forge project and draft persistence beyond the portable flat Experience artifact v1 envelope, including persistence of typed editor values before codec encoding.
 - Nested Experience composition and dependency resolution.
 - Complete artifact validation, normalization, integrity verification, and publication.
 - A production codec for a real MicroBundle and consumer-acceptance proof; the versioned codec interface/registry and draft integration exist, but only a fixture codec has been exercised.
@@ -260,4 +262,4 @@ The architecture above describes both the direction of the project and capabilit
 
 The current flat-list model and manifest compiler are a foundation, not proof that the full artifact or publication pipeline exists. In particular, a runtime manifest is not yet a substitute for a portable, versioned authoring artifact.
 
-The implementation sequence is therefore: prove schema inspection against the published domain contract; establish typed values and schema validation; integrate validation into revision-safe draft edits (now implemented); define and test explicit configuration codecs and the portable artifact contract; then expand composition, provider tooling, spatial presentation, and publication as independently verifiable capabilities.
+The implementation sequence is therefore: prove schema inspection against the published domain contract; establish typed values and schema validation; integrate validation into revision-safe draft edits (implemented); establish a portable flat Experience artifact v1 (implemented); prove a production MicroBundle codec against a real consumer contract; then extend durable project/draft persistence, nested composition, provider tooling, spatial presentation, and publication as independently verifiable capabilities.
