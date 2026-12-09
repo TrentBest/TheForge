@@ -246,19 +246,75 @@ public sealed class ForgeExperienceDraft
     /// Removes an accepted typed field edit. Clearing an absent value is a no-op.
     /// A successful clear advances the revision, even when it restores the baseline.
     /// </summary>
-    public bool ClearFieldValue(ulong bundleId, string fieldName)
+    public bool ClearFieldValue(ulong bundleId, string fieldName) =>
+        ClearFieldValue(bundleId, new[] { fieldName });
+
+    /// <summary>
+    /// Removes a typed edit at an exact nested schema path. Empty parent objects are
+    /// pruned so clearing the last edited child restores the omitted-field state.
+    /// Clearing an absent path is a no-op; a successful clear advances the revision.
+    /// </summary>
+    public bool ClearFieldValue(ulong bundleId, IReadOnlyList<string> fieldPath)
     {
-        if (string.IsNullOrWhiteSpace(fieldName))
-            throw new ArgumentException("A field name is required.", nameof(fieldName));
+        ArgumentNullException.ThrowIfNull(fieldPath);
+        if (fieldPath.Count == 0 || fieldPath.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException("A non-empty field path is required.", nameof(fieldPath));
         if (!_bundles.Any(x => x.Descriptor.Id == bundleId))
             throw new KeyNotFoundException($"MicroBundle {bundleId} is not part of draft Experience {_id}.");
-        if (!_fieldValues.TryGetValue(bundleId, out var values) || !values.Remove(fieldName))
+        if (!_fieldValues.TryGetValue(bundleId, out var values) ||
+            !values.TryGetValue(fieldPath[0], out var root))
             return false;
+
+        if (fieldPath.Count == 1)
+        {
+            values.Remove(fieldPath[0]);
+        }
+        else
+        {
+            if (!TryRemoveNestedValue(root, fieldPath, 1, out var replacement))
+                return false;
+
+            if (replacement is null)
+                values.Remove(fieldPath[0]);
+            else
+                values[fieldPath[0]] = replacement;
+        }
 
         if (values.Count == 0)
             _fieldValues.Remove(bundleId);
 
         AdvanceRevision();
+        return true;
+    }
+
+    private static bool TryRemoveNestedValue(
+        ForgeFieldValue current,
+        IReadOnlyList<string> path,
+        int index,
+        out ForgeFieldValue? replacement)
+    {
+        replacement = current;
+        if (current.Kind != ForgeFieldValueKind.Object ||
+            !current.Children.TryGetValue(path[index], out var child))
+            return false;
+
+        var children = new Dictionary<string, ForgeFieldValue>(current.Children, StringComparer.Ordinal);
+        if (index == path.Count - 1)
+        {
+            children.Remove(path[index]);
+        }
+        else
+        {
+            if (!TryRemoveNestedValue(child, path, index + 1, out var updatedChild))
+                return false;
+
+            if (updatedChild is null)
+                children.Remove(path[index]);
+            else
+                children[path[index]] = updatedChild;
+        }
+
+        replacement = children.Count == 0 ? null : ForgeFieldValue.FromObject(children);
         return true;
     }
 
