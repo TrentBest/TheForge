@@ -284,3 +284,16 @@ At the end of each work session, update this brief with:
 - Updated `docs/forge-owned-configuration-boundary.md` to describe nested clearing and empty-parent pruning. Documentation commit: `477a7e52fb054da96569bdf56d687757e8dd95e7`. Exact-head run [48245993790](https://github.com/TrentBest/TheForge/actions/runs/48245993790), run 310, passed Restore, Build, and Test.
 - Latest branch comparison against `development`: 182 commits ahead / 5 behind, status `diverged`. PR #9 remains open and non-mergeable; do not reconcile or merge without owner approval.
 - The README/architecture truth corrections and StoryBuilder/TheForge coordination comments are recorded above and in TheForge #17 / StoryBuilder #21. The public-readiness blockers remain: no production MicroBundle codec with owner-defined payload contract and consumer acceptance, no durable project/draft persistence, no full diegetic experience, and no Pages enablement. No publication, merge, or deployment was performed.
+
+
+## Continuation update — public visibility and branch inventory audit (2026-12-09)
+
+- GitHub now reports `TrentBest/TheForge` as **public**. This is a visibility observation only; no deployment, Pages enablement, merge, package publication, or release was performed. Pages configuration has not been verified in this checkpoint.
+- Rechecked the live branch inventory: eight branches total, including six noncanonical branches. Added [Branch Reconciliation](BRANCH_RECONCILIATION.md) with exact ahead/behind comparisons against `development`.
+- `forge/native-experience-authoring` now compares 185 commits ahead / 5 behind `development` and remains diverged. PR #9 remains open and unmerged. PR #14 remains a separate draft design/documentation proposal.
+- Two branches (`InitialExperienceBuildoutDefinition`, `feature/about-workshop-people-education`) are behind-only with zero branch-only commits, but are **not** marked ready for owner deletion until CI and workflow/consumer-reference checks are complete.
+- `UnityServices` and `blazor-assimilation` each contain unique legacy commits; preserve them pending file-level review. `master` remains the immutable published baseline and is not to be modified.
+- Corrected README wording so diegetic authoring is stated as the intended product experience rather than a feature already implemented. The build badge now targets the active authoring branch. Fixed malformed footer markup in the documentation index.
+- Documentation commits: README `9198db26a02e8fc5e062a043ce4d94fa93a2bf7a`; index `fe8c5410b6946f12615389f74f2839976d8358ee`; branch audit `1ad517bb7ba22be634c71048d846cba7f837d936`.
+- Exact-head CI for `fe8c5410b6946f12615389f74f2839976d8358ee` was still running as workflow run [48248894727](https://github.com/TrentBest/TheForge/actions/runs/48248894727) when first checked. Verify the final latest head after the subsequent audit/index/brief commits before reporting it green.
+- Next: complete behind-only branch CI/reference checks, review unique legacy branch commits, and continue the real MicroBundle owner-contract investigation. The production codec, durable authoring persistence, and complete diegetic authoring loop remain public-readiness blockers.
