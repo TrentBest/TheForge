@@ -304,3 +304,19 @@ At the end of each work session, update this brief with:
 - The prior entry's 185-ahead / 5-behind comparison was taken before the branch-audit document, continuation update, and index link were committed. The current `forge/native-experience-authoring` head is now 188 ahead / 5 behind `development`, still diverged; PR #9 remains open and unmerged.
 - Behind-only branch CI checks returned no push workflow runs for the observed branch-tip SHAs. This is not a passing CI result; those branches remain deletion candidates only, not READY FOR OWNER DELETION.
 - Latest exact-head CI for `8d82b2a1a505ee15e5f3c530820f9fff2b151784` was in progress as run [48249200876](https://github.com/TrentBest/TheForge/actions/runs/48249200876). Verify completion on the final head before reporting green.
+
+
+## Continuation update — tooling vertical-slice documentation reconciled (2026-12-09)
+
+Reviewed the actual Forge draft implementation and the current Experiences candidates before updating the tooling-provider vertical-slice note.
+
+- Updated `docs/tooling-provider-first-vertical-slice.md` to remove the stale statement that typed-value validation was not connected to revisioned draft edits.
+- The note now accurately records the implemented read-only schema inspector, immutable typed values, schema validation, revisioned in-memory draft, nested path-segment set/clear behavior, empty-parent pruning, and the portable flat Experience artifact serializer.
+- It explicitly distinguishes typed editor values from opaque runtime configuration bytes: the artifact serializer does not persist the typed editor-value dictionary, and durable draft/project persistence remains future work.
+- It records that the codec is exact-ID/version, owns payload encoding/merge semantics, and currently has only a test fixture—not a production codec/consumer acceptance test.
+- Re-inspected the current Experiences implementations: ForgeMicroBundle builds its GUI portal in Load; ElementMicroBundle exposes an Element definition. Neither currently declares configurable schema fields or consumes a configuration payload, so neither is an honest production codec pilot.
+- No provider API, spatial host, permission model, or public tooling lifecycle is claimed as implemented.
+
+Documentation commit: `8ede8ced3fce669bcb3c10ea60c4718ea594fafe`.
+Exact-head push workflow run #318 was queued when this brief was updated: https://github.com/TrentBest/TheForge/actions/runs/48254019952. Recheck its conclusion before treating this documentation change as verified.
+Branch comparison immediately before this documentation commit: `forge/native-experience-authoring` was 189 ahead / 5 behind `development`; the latest documentation commit adds one further branch-only commit. No merge, rebase, retarget, branch deletion, release, publication, or Pages deployment was performed.
