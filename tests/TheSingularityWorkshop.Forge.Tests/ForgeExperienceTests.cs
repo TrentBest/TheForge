@@ -209,6 +209,73 @@ public sealed class ForgeExperienceTests
     }
 
     [Fact]
+    public void DraftAcceptsNestedTypedEditUsingUnambiguousPathSegments()
+    {
+        var source = new ForgeExperience(3034, "Nested typed draft");
+        source.AddMicroBundle(4034, "1.0.0");
+        var draft = new ForgeExperienceDraft(source);
+        var schema = new TheSingularityWorkshop.MicroBundleDomain.MicroBundleDefinition(
+            "Nested example",
+            new TheSingularityWorkshop.MicroBundleDomain.MicroBundleDescriptor(4034, "1.0.0"),
+            [new TheSingularityWorkshop.MicroBundleDomain.MicroBundleField(
+                "Settings",
+                TheSingularityWorkshop.MicroBundleDomain.MicroBundleFieldKind.Object,
+                children:
+                [
+                    new TheSingularityWorkshop.MicroBundleDomain.MicroBundleField(
+                        "Display.Name",
+                        TheSingularityWorkshop.MicroBundleDomain.MicroBundleFieldKind.Object,
+                        children:
+                        [
+                            new TheSingularityWorkshop.MicroBundleDomain.MicroBundleField(
+                                "Scale",
+                                TheSingularityWorkshop.MicroBundleDomain.MicroBundleFieldKind.Float,
+                                minimum: 0.25,
+                                maximum: 4.0)
+                        ])
+                ])]);
+
+        var accepted = draft.TrySetFieldValue(
+            4034, schema, new[] { "Settings", "Display.Name", "Scale" }, ForgeFieldValue.FromFloat(1.5));
+
+        Assert.True(accepted.IsAccepted);
+        Assert.True(accepted.HasChanged);
+        Assert.Equal(1, draft.Revision);
+        var settings = draft.GetFieldValues(4034)["Settings"];
+        var display = settings.Children["Display.Name"];
+        Assert.Equal(1.5, display.Children["Scale"].FloatValue);
+
+        var rejected = draft.TrySetFieldValue(
+            4034, schema, new[] { "Settings", "Display.Name", "Scale" }, ForgeFieldValue.FromFloat(5.0));
+
+        Assert.False(rejected.IsAccepted);
+        Assert.Equal("above-maximum", Assert.Single(rejected.Diagnostics).Code);
+        Assert.Equal(1, draft.Revision);
+        Assert.Equal(1.5, draft.GetFieldValues(4034)["Settings"].Children["Display.Name"].Children["Scale"].FloatValue);
+    }
+
+    [Fact]
+    public void DraftRejectsNestedPathThroughNonObjectField()
+    {
+        var source = new ForgeExperience(3035, "Invalid nested path");
+        source.AddMicroBundle(4035, "1.0.0");
+        var draft = new ForgeExperienceDraft(source);
+        var schema = new TheSingularityWorkshop.MicroBundleDomain.MicroBundleDefinition(
+            "Invalid path",
+            new TheSingularityWorkshop.MicroBundleDomain.MicroBundleDescriptor(4035, "1.0.0"),
+            [new TheSingularityWorkshop.MicroBundleDomain.MicroBundleField(
+                "Label", TheSingularityWorkshop.MicroBundleDomain.MicroBundleFieldKind.String)]);
+
+        var result = draft.TrySetFieldValue(
+            4035, schema, new[] { "Label", "Child" }, ForgeFieldValue.FromString("value"));
+
+        Assert.False(result.IsAccepted);
+        Assert.Equal("field-path-not-object", Assert.Single(result.Diagnostics).Code);
+        Assert.Equal(0, draft.Revision);
+        Assert.Empty(draft.GetFieldValues(4035));
+    }
+
+    [Fact]
     public void ExternalSubmissionDoesNotRequireForgeUi()
     {
         var experience = new ForgeExperience(9001, "Externally Authored Experience");
