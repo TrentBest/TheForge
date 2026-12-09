@@ -24,7 +24,7 @@ Ownership of the authored data does not mean Forge should invent the meaning of 
 ## Three things that must not be conflated
 ## Parameter identity is the next schema decision
 
-The current typed-edit API addresses a top-level field by its display/schema name because the currently referenced MicroBundleDomain contract exposes MicroBundleField.Name but no stable parameter ID. Treat that as an authoring prototype, not the final configuration identity.
+The current typed-edit API addresses fields through exact schema-name path segments. Nested paths are represented as a sequence rather than a dotted string, so names containing dots remain unambiguous. MicroBundleDomain still exposes no stable parameter ID; treat these names as authoring-time addressing, not final durable configuration identity.
 
 The intended configuration shape should be **parameter identity + typed override value**. A human-readable field name is useful for authoring and diagnostics, but should not silently become the durable wire identity. Before implementing a production codec or portable configuration file, settle:
 
@@ -62,7 +62,7 @@ The FSM_COS development branch also records a passed correctness gate for duplic
 
 ## Typed editing without a guessed serializer
 
-MicroBundleDefinition and MicroBundleField provide useful editor-time metadata: field kinds, defaults, numeric bounds, and nested children. Forge's MicroBundleSchemaInspector projects that information into a detached, read-only view. Its DefaultValueDisplay is formatted text for inspection; it is not a typed value store or a serialization contract. Forge now also has an immutable ForgeFieldValue model and ForgeFieldValueValidator for String, Integer, Float, Boolean, and nested Object values. The validator checks kind compatibility, numeric bounds, nested paths, and unknown supplied fields. Missing fields remain omitted; defaults are not silently injected. The draft accepts typed field edits through `TrySetFieldValue`, validating before acceptance and advancing its revision only for a changed, valid value. It requires an exact MicroBundle ID/version schema match. `ToExperience(codecResolver)` now encodes typed edits only through a registered codec matching the exact MicroBundle ID/version; the no-argument path and missing/wrong-version codec paths refuse compilation rather than silently discarding values. The new `IForgeMicroBundleConfigurationCodec` contract requires implementations to define encode/decode behavior and owns the payload format and merge semantics. The registry rejects duplicate registrations for the same ID/version. The test suite currently uses a deliberately test-only fixture codec; there is not yet a production MicroBundle codec.
+MicroBundleDefinition and MicroBundleField provide useful editor-time metadata: field kinds, defaults, numeric bounds, and nested children. Forge's MicroBundleSchemaInspector projects that information into a detached, read-only view. Its DefaultValueDisplay is formatted text for inspection; it is not a typed value store or a serialization contract. Forge now also has an immutable ForgeFieldValue model and ForgeFieldValueValidator for String, Integer, Float, Boolean, and nested Object values. The validator checks kind compatibility, numeric bounds, nested paths, and unknown supplied fields. Missing fields remain omitted; defaults are not silently injected. The draft accepts typed field edits through `TrySetFieldValue`, including nested object paths represented as name segments. It validates the resulting top-level object before acceptance and advances its revision only for a changed, valid value. It requires an exact MicroBundle ID/version schema match. `ToExperience(codecResolver)` now encodes typed edits only through a registered codec matching the exact MicroBundle ID/version; the no-argument path and missing/wrong-version codec paths refuse compilation rather than silently discarding values. The new `IForgeMicroBundleConfigurationCodec` contract requires implementations to define encode/decode behavior and owns the payload format and merge semantics. The registry rejects duplicate registrations for the same ID/version. The test suite currently uses a deliberately test-only fixture codec; there is not yet a production MicroBundle codec.
 
 The next authoring implementation should therefore stay Forge-owned and separate these responsibilities:
 
@@ -81,13 +81,27 @@ The schema description alone does not supply enough information to invent the co
 - **Implemented:** ForgeExperienceDraft provides revisioned in-memory edits to Experience name, ontology, composition, and opaque configuration payloads.
 - **Implemented:** MicroBundleSchemaInspector exposes detached read-only field metadata, including nested fields and bounds.
 - **Not implemented:** a durable Forge project/configuration file format and round-trip persistence workflow.
-- **Implemented:** immutable typed values, schema validation, and revision-safe draft field edits for top-level fields (with nested Object values). Rejected edits do not change the draft; accepted semantic changes advance the revision.
+- **Implemented:** immutable typed values, schema validation, and revision-safe draft field edits at top-level and nested object paths. Rejected edits do not change the draft; accepted semantic changes advance the revision.
 - **Implemented:** versioned codec contract, exact-ID/version in-memory registry, and draft integration for codec-backed payload generation.
 - **Not implemented:** a production codec for a real MicroBundle, durable typed-value persistence, edit provenance, or proof that a real consumer accepts an encoded payload.
 - **Not implemented:** migration to the newer FSM_COS development manifest and separate configuration-source contract.
 - **Not implemented:** a revision-scoped live preview pipeline or publication workflow.
 
 Do not describe these future capabilities as complete merely because the schema can be inspected or a manifest can be compiled.
+
+
+## Nested authoring increment — exact path segments
+
+- `ForgeExperienceDraft.TrySetFieldValue` now has an overload that accepts `IReadOnlyList<string>` path segments. This supports nested object fields without using a dotted-string convention that would become ambiguous when a legal field name itself contains a dot.
+- The implementation resolves every segment against the supplied exact-ID/version `MicroBundleDefinition`, rejects unknown or ambiguous segments and traversal through non-object fields, rebuilds the immutable object value tree, validates the containing top-level object, and mutates the draft only after validation succeeds.
+- Tests cover a nested path containing a dotted field name, accepted nested value retrieval, rejection above the numeric maximum without revision/value mutation, and traversal through a scalar field.
+- This does **not** solve stable parameter identity or runtime serialization. It is a safe improvement to editor-time coverage only.
+
+## Real MicroBundle pilot audit
+
+- `TheSingularityWorkshop.Experiences` currently contains two concrete `IMicroBundle` implementations that were inspected: `ForgeMicroBundle` (Experience portal UI) and `ElementMicroBundle` (atomic Element definition). Neither currently exposes a `MicroBundleDefinition` with configurable fields, so neither is yet a valid production codec pilot.
+- The Forge Experience bundle builds a GUI tree in `Load` and does not consume a configuration payload. The Element bundle exposes a semantic `Element` definition but likewise has no editor-time configuration schema or payload reader.
+- Therefore the blocker is now more specific: the ecosystem has real MicroBundles, but the inspected candidates are not configurable MicroBundles. Select a domain capability whose implementation actually reads `IMicroBundleLoadContext` configuration, then obtain its owner's schema and payload contract before implementing a production codec. Do not retrofit configuration into the Forge portal merely to make it a test fixture.
 
 ## Acceptance criteria for the next increment
 
