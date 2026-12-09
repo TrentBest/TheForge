@@ -274,3 +274,13 @@ At the end of each work session, update this brief with:
 - StoryBuilder's shared narrative coordination remains [StoryBuilder #21](https://github.com/TrentBest/StoryBuilder/issues/21); TheForge's bounded destination and evidence contract remain [TheForge #17](https://github.com/TrentBest/TheForge/issues/17). The truthful showcase is **The Forge Workshop**: inspect schema, make valid/invalid typed draft edits, inspect the flat artifact, then show the FSM_COS → FSM_Execution handoff as an architecture boundary—not live execution.
 - The production codec gate remains open: no inspected real MicroBundle has yet supplied both an actual configuration consumer and an owner-defined schema/payload contract. Do not infer wire format from display names or fabricate a pilot.
 - Pages remain disabled. No Pages enablement, deployment, package publication, merge, release, branch deletion, or `master` change was performed.
+
+
+## Continuation update — nested draft clearing and latest verification (2026-12-09)
+
+- Added `ClearFieldValue(ulong, IReadOnlyList<string>)` alongside the existing top-level overload. Nested clears use exact path segments, reject absent paths without mutation, prune empty parent objects, and advance the revision only when a value is actually removed.
+- Added regression coverage for nested clear, absent-path no-op behavior, revision preservation, and restoration of the unmodified baseline.
+- Implementation commit: `fb06f6b32e1bcbb449e29dd3ebc5e46628ad1301`; test commit: `ff8bee612f1cf942b4d7b0507a82517e25f8f44b`. Exact-head run [48245945544](https://github.com/TrentBest/TheForge/actions/runs/48245945544), run 309, passed Restore, Build, and Test.
+- Updated `docs/forge-owned-configuration-boundary.md` to describe nested clearing and empty-parent pruning. Documentation commit: `477a7e52fb054da96569bdf56d687757e8dd95e7`. Exact-head run [48245993790](https://github.com/TrentBest/TheForge/actions/runs/48245993790), run 310, passed Restore, Build, and Test.
+- Latest branch comparison against `development`: 182 commits ahead / 5 behind, status `diverged`. PR #9 remains open and non-mergeable; do not reconcile or merge without owner approval.
+- The README/architecture truth corrections and StoryBuilder/TheForge coordination comments are recorded above and in TheForge #17 / StoryBuilder #21. The public-readiness blockers remain: no production MicroBundle codec with owner-defined payload contract and consumer acceptance, no durable project/draft persistence, no full diegetic experience, and no Pages enablement. No publication, merge, or deployment was performed.
