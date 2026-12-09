@@ -135,36 +135,78 @@ public sealed class ForgeExperienceDraft
         ulong bundleId,
         MicroBundleDefinition definition,
         string fieldName,
+        ForgeFieldValue value) =>
+        TrySetFieldValue(bundleId, definition, new[] { fieldName }, value);
+
+    /// <summary>
+    /// Attempts to accept a typed value at an exact nested schema path. The path is
+    /// a sequence of field names rather than a dotted string, so field names may
+    /// contain dots without becoming ambiguous. The stored editor value remains a
+    /// top-level object tree and is validated before the draft is mutated.
+    /// </summary>
+    public ForgeFieldEditResult TrySetFieldValue(
+        ulong bundleId,
+        MicroBundleDefinition definition,
+        IReadOnlyList<string> fieldPath,
         ForgeFieldValue value)
     {
         ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(fieldPath);
         ArgumentNullException.ThrowIfNull(value);
-        if (string.IsNullOrWhiteSpace(fieldName))
-            throw new ArgumentException("A field name is required.", nameof(fieldName));
+        if (fieldPath.Count == 0 || fieldPath.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException("A non-empty field path is required.", nameof(fieldPath));
 
+        var displayPath = string.Join(".", fieldPath);
         var bundle = _bundles.SingleOrDefault(x => x.Descriptor.Id == bundleId);
         if (bundle is null)
-            return ForgeFieldEditResult.Rejected(new ForgeFieldValueDiagnostic("bundle-not-in-draft", fieldName,
+            return ForgeFieldEditResult.Rejected(new ForgeFieldValueDiagnostic("bundle-not-in-draft", displayPath,
                 $"MicroBundle {bundleId} is not part of draft Experience {_id}."));
 
         if (definition.Id != bundle.Descriptor.Id ||
             !string.Equals(definition.Version, bundle.Descriptor.Version, StringComparison.Ordinal))
         {
-            return ForgeFieldEditResult.Rejected(new ForgeFieldValueDiagnostic("schema-identity-mismatch", fieldName,
+            return ForgeFieldEditResult.Rejected(new ForgeFieldValueDiagnostic("schema-identity-mismatch", displayPath,
                 $"The supplied schema identity/version does not match MicroBundle {bundleId} at version '{bundle.Descriptor.Version}'."));
         }
 
-        var matches = definition.Fields.Where(x => string.Equals(x.Name, fieldName, StringComparison.Ordinal)).ToArray();
-        if (matches.Length == 0)
-            return ForgeFieldEditResult.Rejected(new ForgeFieldValueDiagnostic("unknown-field", fieldName,
-                $"Field '{fieldName}' is not declared by MicroBundle {bundleId}'s schema."));
-        if (matches.Length > 1)
-            return ForgeFieldEditResult.Rejected(new ForgeFieldValueDiagnostic("duplicate-schema-field", fieldName,
-                $"Schema field name '{fieldName}' is declared more than once and cannot be addressed unambiguously."));
+        IReadOnlyList<MicroBundleField> candidates = definition.Fields;
+        MicroBundleField? target = null;
+        for (var index = 0; index < fieldPath.Count; index++)
+        {
+            var segment = fieldPath[index];
+            var matches = candidates.Where(x => string.Equals(x.Name, segment, StringComparison.Ordinal)).ToArray();
+            if (matches.Length == 0)
+                return ForgeFieldEditResult.Rejected(new ForgeFieldValueDiagnostic("unknown-field", displayPath,
+                    $"Field path '{displayPath}' is not declared by MicroBundle {bundleId}'s schema."));
+            if (matches.Length > 1)
+                return ForgeFieldEditResult.Rejected(new ForgeFieldValueDiagnostic("duplicate-schema-field", displayPath,
+                    $"Schema path '{displayPath}' is ambiguous because '{segment}' is declared more than once."));
 
-        var diagnostics = ForgeFieldValueValidator.Validate(matches[0], value, fieldName);
+            target = matches[0];
+            if (index < fieldPath.Count - 1)
+            {
+                if (target.Kind != MicroBundleFieldKind.Object)
+                    return ForgeFieldEditResult.Rejected(new ForgeFieldValueDiagnostic("field-path-not-object", displayPath,
+                        $"Field '{segment}' is not an object and cannot contain another path segment."));
+                candidates = target.Children;
+            }
+        }
+
+        var rootSchema = definition.Fields.Single(x => string.Equals(x.Name, fieldPath[0], StringComparison.Ordinal));
+        var existingRoot = _fieldValues.TryGetValue(bundleId, out var currentValues) &&
+                           currentValues.TryGetValue(fieldPath[0], out var currentRoot)
+            ? currentRoot
+            : null;
+        var replacement = fieldPath.Count == 1
+            ? value
+            : SetNestedValue(existingRoot, fieldPath, 1, value);
+
+        var diagnostics = ForgeFieldValueValidator.Validate(rootSchema, replacement, fieldPath[0]);
         if (diagnostics.Count > 0)
             return ForgeFieldEditResult.Rejected(diagnostics);
+
+        if (existingRoot is not null && ValueEquals(existingRoot, replacement))
+            return ForgeFieldEditResult.AcceptedWithoutChange();
 
         if (!_fieldValues.TryGetValue(bundleId, out var values))
         {
@@ -172,12 +214,32 @@ public sealed class ForgeExperienceDraft
             _fieldValues.Add(bundleId, values);
         }
 
-        if (values.TryGetValue(fieldName, out var current) && ValueEquals(current, value))
-            return ForgeFieldEditResult.AcceptedWithoutChange();
-
-        values[fieldName] = value;
+        values[fieldPath[0]] = replacement;
         AdvanceRevision();
         return ForgeFieldEditResult.AcceptedWithChange();
+    }
+
+    private static ForgeFieldValue SetNestedValue(
+        ForgeFieldValue? current,
+        IReadOnlyList<string> path,
+        int index,
+        ForgeFieldValue replacement)
+    {
+        var children = current?.Kind == ForgeFieldValueKind.Object
+            ? new Dictionary<string, ForgeFieldValue>(current.Children, StringComparer.Ordinal)
+            : new Dictionary<string, ForgeFieldValue>(StringComparer.Ordinal);
+
+        if (index == path.Count - 1)
+        {
+            children[path[index]] = replacement;
+        }
+        else
+        {
+            children.TryGetValue(path[index], out var existingChild);
+            children[path[index]] = SetNestedValue(existingChild, path, index + 1, replacement);
+        }
+
+        return ForgeFieldValue.FromObject(children);
     }
 
     /// <summary>
