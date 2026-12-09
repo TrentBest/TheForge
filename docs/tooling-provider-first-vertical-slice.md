@@ -1,39 +1,94 @@
 # Forge Tooling Provider: First Vertical Slice
 
-> **Status:** The read-only schema-inspection adapter, immutable typed field-value model, schema-value validator, revision-safe draft edits, and exact-ID/version codec-backed payload path are implemented and tested. The codec round trip currently uses a test-only fixture; a production codec, provider API, and spatial Forge remain future work.
+> **Status:** The provider API and spatial host remain design work. The provider-neutral authoring core has advanced beyond the original read-only prototype: schema inspection, immutable typed values, schema validation, revisioned in-memory draft edits (including nested set/clear), a versioned portable flat Experience artifact serializer, and an exact-ID/version codec seam are implemented and tested. Codec acceptance currently uses a test-only fixture; no production MicroBundle codec or real consumer integration has been established.
 
 ## Purpose
 
 Prove that Forge can host optional MicroBundle authoring tools without hard-coding domain-specific UI and without introducing renderer dependencies into MicroBundleDomain. Start in a conventional, non-spatial host. A spatial Forge can later present the same contributions inside its tethered authoring space.
 
+This note separates the implemented authoring foundation from the still-proposed provider and presentation architecture. The existence of an authoring model does not imply that providers can already be discovered, hosted, permissioned, or rendered.
+
 ## Participants
 
-1. **Schema-only capability:** provides a MicroBundle description/schema but no bespoke authoring tool. A generic inspector handles supported fields.
-2. **Tool-enabled capability:** provides a schema and an optional domain-specific authoring contribution.
-3. **Tool host:** discovers contributions, checks compatibility and permissions, manages lifecycle, and routes edits through a narrow authoring boundary.
-4. **Authoring model:** stores deliberate, validated changes to Experience content. The typed-value validator now establishes a narrow schema-checking seam, but it is not yet connected to revisioned draft edits.
-5. **Session state:** stores selection and presentation preferences separately from the portable Experience.
+1. **Schema-only capability:** provides a MicroBundle description/schema but no bespoke authoring tool. The implemented generic inspection adapter projects supported fields into a detached, read-only snapshot.
+2. **Tool-enabled capability:** may eventually provide a schema and an optional domain-specific authoring contribution. No public provider contract or discovery lifecycle is implemented.
+3. **Tool host:** would discover contributions, check compatibility and permissions, manage lifecycle, and route edits through a narrow authoring boundary. This host is proposed, not implemented.
+4. **Authoring model:** implemented as a revisioned in-memory draft with typed field values. It validates edits against the supplied schema, supports exact nested path-segment set/clear operations, and preserves prior state when an edit is rejected. This model is not durable project persistence and does not establish a production MicroBundle payload format.
+5. **Session state:** selection, tethering, spatial placement, and presentation preferences should remain separate from the portable Experience. This separation is a design requirement; a spatial session model is not implemented.
 
 The existing MicroBundleDomain description contract can inform generic inspection. It is not, by itself, a spatial representation or interaction contract. The exact provider API remains undecided until these participants can be tested against real package types.
 
-## Acceptance checks
+## Acceptance checks and current evidence
 
-| Scenario | Required evidence |
-|---|---|
-| Capability has no bespoke tool | It remains usable; generic inspection is available when its schema supports it |
-| Capability has a bespoke tool | The host discovers it without a domain-specific Forge code branch |
-| Provider is incompatible or unavailable | The host reports the state without disabling unrelated authoring |
-| Requested permission is denied | The denied operation cannot proceed and the failure is visible |
-| Provider proposes an invalid edit | The authoring boundary rejects it and preserves the prior valid model |
-| Creator selects, moves, or closes a tool | Portable Experience data remains unchanged |
-| Creator accepts a configuration edit | The model records the validated change and its origin |
-| Spatial presentation is unavailable | A non-spatial fallback or explicit unsupported state is available |
+| Scenario | Current state | Evidence / remaining gap |
+|---|---|---|
+| Capability has no bespoke tool | **Partial** | Read-only schema inspection exists. A complete interactive generic inspector is not implemented. |
+| Capability has a bespoke tool | **Proposed** | No provider discovery or hosting API exists. |
+| Provider is incompatible or unavailable | **Proposed** | Compatibility and provider-failure lifecycle remain undefined. |
+| Requested permission is denied | **Proposed** | No provider permission model exists. |
+| Provider proposes an invalid edit | **Core behavior implemented** | Schema-invalid typed edits are rejected without changing the draft or revision. Provider-origin attribution is not implemented. |
+| Creator selects, moves, or closes a tool | **Proposed** | No spatial tool/session implementation exists. |
+| Creator accepts a configuration edit | **Core behavior implemented** | Revisioned in-memory draft accepts validated typed values, including nested edits. Durable persistence and production payload encoding remain open. |
+| Spatial presentation is unavailable | **Design requirement** | A non-spatial authoring core exists; there is no spatial presentation to fall back from yet. |
 
-These checks do not prove spatial tethering, cross-host portability, sandboxing, or publication security. Those need separate evidence.
+These checks do not prove spatial tethering, cross-host portability, sandboxing, provider permissions, or publication security. Those need separate evidence.
+
+## Implemented authoring foundation
+
+The current core provides these distinct pieces:
+
+- MicroBundleSchemaInspector.Inspect(MicroBundleDefinition) creates a detached, read-only inspection snapshot of identity, descriptor metadata, nested fields, bounds, and display-form defaults. It does not load or execute the described IMicroBundle.
+- ForgeFieldValue represents typed authoring values independently of the schema's display-default projection.
+- ForgeExperienceDraft maintains revisioned in-memory authoring state and validates candidate values against the supplied schema before accepting a change.
+- Nested edits use a sequence of field-name path segments, not a dotted path string. This keeps a field whose literal name contains a dot unambiguous.
+- Nested set operations rebuild and validate the containing object before mutation. Nested clear operations remove the selected value and prune empty parent objects; absent paths are no-ops.
+- Accepted changes advance the draft revision; rejected or no-op operations do not.
+- ForgeExperienceArtifactSerializer reads and writes the versioned portable flat Experience JSON artifact. It preserves MicroBundle identity/version/dependency/provider metadata and opaque configuration bytes.
+- The artifact serializer does **not** persist the draft's typed editor-value dictionary. Durable project/draft persistence is future work.
+- IForgeMicroBundleConfigurationCodec is an exact MicroBundle ID/version extension seam. The codec owns the payload format and the meaning of combining typed edits with existing opaque bytes. The current round-trip test uses a local fixture codec, not a production consumer.
+
+Schema inspection is not payload decoding; typed draft editing is not durable persistence; an artifact envelope is not a MicroBundle configuration codec; and a test fixture is not evidence of a production integration.
+
+## Verified MicroBundleDomain contract findings
+
+The current source of TheSingularityWorkshop.MicroBundleDomain confirms:
+
+- MicroBundleDefinition is an editor-time description with a human-readable name, a MicroBundleDescriptor, and recursively inspectable MicroBundleField entries.
+- MicroBundleFieldKind currently defines String, Integer, Float, Boolean, and Object. Object fields can contain child fields; numeric fields can declare inclusive minimum and maximum bounds.
+- Field defaults are exposed as object?; the schema does not currently provide a complete portable value-type, validation, serialization, or edit-application contract. A generic inspector must not assume that a declared default alone defines all validation rules.
+- MicroBundleDescriptor exposes identity, version, dependencies, and opaque provider identifiers. The domain preserves provider IDs without assigning them presentation or tooling semantics.
+- IMicroBundle is an executable runtime contract. Forge authoring tools should not require loading or executing an IMicroBundle merely to inspect its MicroBundleDefinition.
+- The domain schema has no host geometry, spatial anchor, rendering, input, lifecycle, permission, or authoring-session contract. Those remain Forge/host concerns unless a separately justified domain-neutral contract is designed.
+- The runtime load context and description schema are separate concerns. The schema does not define the wire format of configuration bytes.
+
+The schema contract supports detached inspection and Forge-owned validation of typed edits. It does **not** establish a production payload codec, stable field IDs, field rename/migration semantics, or an accepted producer-to-consumer configuration contract.
+
+**Design consequence:** retain a separate validated authoring model and keep payload encoding owned by the actual MicroBundle domain. Do not infer a wire format from field names or reinterpret MicroBundleProvider as a tooling-provider contract without an explicit compatibility design.
+
+## Production codec / consumer decision gate
+
+A production codec cannot be honestly implemented by inventing JSON or binary conventions inside Forge. The next vertical slice needs a real domain MicroBundle whose owner defines how its configuration is represented and consumed.
+
+The current Experiences repository implementations were reviewed:
+
+- ForgeMicroBundle builds a GUI portal during Load; it does not declare configurable schema fields or consume a configuration payload.
+- ElementMicroBundle exposes an Element definition and accepts the load context, but it does not declare configurable schema fields or consume a configuration payload.
+
+Neither is a valid production codec pilot in its current form. Do not retrofit arbitrary configuration into the Forge portal simply to satisfy the test.
+
+Before the production payload path can be completed, the owning domain must establish:
+1. stable field identity or an explicitly versioned field-path contract;
+2. nested-field identity and diagnostic semantics;
+3. rename and migration behavior, if fields can evolve;
+4. the exact encoding/decoding contract for its configuration bytes;
+5. a real consumer that reads the payload through the load boundary; and
+6. an acceptance test proving producer encode -> consumer decode/use for the exact MicroBundle ID and version.
+
+Until then, keep the codec registry exact-match, keep fixture codecs test-only, and do not claim production configuration compatibility.
 
 ## Spatial follow-up
 
-Only after the non-spatial seam is demonstrated:
+Only after the non-spatial provider seam is demonstrated:
 
 1. Define a host-neutral tether target and resolution status.
 2. Begin with one stable host-supported anchor type.
@@ -47,33 +102,6 @@ Only after the non-spatial seam is demonstrated:
 
 MicroBundleDomain defines capability and description semantics. It must not depend on Forge, FSM_COS, or a renderer. Forge consumes domain contracts and hosts optional tooling. A concrete host renders the Forge. Tooling presence is not permission to access arbitrary data or perform privileged operations.
 
-## Verified MicroBundleDomain contract findings
-
-The current `master` source of `TheSingularityWorkshop.MicroBundleDomain` confirms the following:
-
-- `MicroBundleDefinition` is an editor-time description with a human-readable name, a `MicroBundleDescriptor`, and recursively inspectable `MicroBundleField` entries.
-- `MicroBundleFieldKind` currently defines `String`, `Integer`, `Float`, `Boolean`, and `Object`. Object fields can contain child fields; numeric fields can declare inclusive minimum and maximum bounds.
-- Field defaults are exposed as `object?`; the schema does not currently provide a complete portable value-type, validation, serialization, or edit-application contract. A generic inspector must not assume that a declared default alone defines all validation rules.
-- `MicroBundleDescriptor` exposes identity, version, dependencies, and opaque provider identifiers. The domain preserves provider IDs without assigning them presentation or tooling semantics.
-- `IMicroBundle` is an executable runtime contract. Forge authoring tools should not require loading or executing an `IMicroBundle` merely to inspect its `MicroBundleDefinition`.
-- The domain schema has no host geometry, spatial anchor, rendering, input, lifecycle, permission, or authoring-session contract. Those remain Forge/host concerns unless a separately justified domain-neutral contract is designed.
-
-The source and tests demonstrate schema construction, nested fields, bounds, duplicate-name rejection, descriptor providers, and runtime contract behavior. They do **not** yet demonstrate generic editing of serialized configuration, safe application of edits to a portable Experience, or a bespoke authoring-provider lifecycle.
-
-**Design consequence:** the first vertical slice should adapt `MicroBundleDefinition` and `MicroBundleField` into a read-only generic inspector first. Define a separate validated edit model before adding write controls. Keep bespoke tools as an optional Forge-side contribution; do not reinterpret `MicroBundleProvider` as a tool-provider contract without an explicit compatibility design.
-
-## Implemented first step: read-only schema inspection
-
-The Forge core now exposes `MicroBundleSchemaInspector.Inspect(MicroBundleDefinition)`. It produces a detached inspection snapshot containing the definition's name, identity, version, dependency IDs, provider IDs, and recursively nested field metadata.
-
-- Field kinds and inclusive numeric bounds are preserved.
-- Default values are projected to invariant display text; they are not treated as editable values or serialized configuration.
-- The returned collections are read-only snapshots.
-- Inspection accepts the editor-time definition and does not load or execute an `IMicroBundle`.
-- Automated tests cover identity and descriptor projection, nested fields, defaults and bounds, read-only collection behavior, and null input.
-
-This is deliberately an inspection model, not a write path. It does not validate or deserialize the opaque configuration bytes held by a `ForgeMicroBundle`, prove that runtime configuration matches the schema, apply edits, discover bespoke tools, enforce provider permissions, or implement spatial tethering. The current domain contract does not provide enough information to safely infer those behaviors.
-
 ## Decision gate
 
 Do not finalize public provider interfaces until a small prototype establishes:
@@ -82,7 +110,8 @@ Do not finalize public provider interfaces until a small prototype establishes:
 - whether the generic inspector can read those types without executing a capability;
 - how accepted edits are validated and attributed;
 - how provider compatibility, failure, and permission denial are represented;
-- how the same authoring action works without spatial presentation.
+- how the same authoring action works without spatial presentation; and
+- which provider lifecycle guarantees are necessary across supported hosts.
 
 ---
 
