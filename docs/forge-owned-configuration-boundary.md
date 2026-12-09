@@ -67,7 +67,7 @@ MicroBundleDefinition and MicroBundleField provide useful editor-time metadata: 
 The next authoring implementation should therefore stay Forge-owned and separate these responsibilities:
 
 1. Keep editable values typed in the draft rather than round-tripping through formatted display strings. **Implemented:** the revisioned draft stores typed values, supports exact nested path-segment edits, validates the rebuilt top-level object before mutation, and exposes detached typed-value snapshots. Durable persistence of those values remains future work.
-2. Validate a proposed edit before accepting it. **Implemented:** `TrySetFieldValue` validates before mutation; a rejected edit preserves values and revision, a no-op does not advance revision, and `ClearFieldValue` can restore the baseline without rewinding revision.
+2. Validate a proposed edit before accepting it. **Implemented:** `TrySetFieldValue` validates before mutation; a rejected edit preserves values and revision, a no-op does not advance revision, and `ClearFieldValue` can remove either a top-level value or an exact nested path; empty parent objects are pruned, restoring the omitted-field baseline without rewinding revision.
 3. Let Forge own the document, edit lifecycle, and artifact preparation.
 4. Use an explicit codec/adapter when a schema-backed value must become a MicroBundle's runtime payload. The codec must define validation, encoding, decoding (where supported), and compatibility/version behavior.
 5. Refuse to claim that a typed edit is ready for runtime use when no compatible codec exists. Opaque payload editing remains available as a separate, honest capability.
