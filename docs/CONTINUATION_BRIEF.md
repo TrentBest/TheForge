@@ -297,3 +297,10 @@ At the end of each work session, update this brief with:
 - Documentation commits: README `9198db26a02e8fc5e062a043ce4d94fa93a2bf7a`; index `fe8c5410b6946f12615389f74f2839976d8358ee`; branch audit `1ad517bb7ba22be634c71048d846cba7f837d936`.
 - Exact-head CI for `fe8c5410b6946f12615389f74f2839976d8358ee` was still running as workflow run [48248894727](https://github.com/TrentBest/TheForge/actions/runs/48248894727) when first checked. Verify the final latest head after the subsequent audit/index/brief commits before reporting it green.
 - Next: complete behind-only branch CI/reference checks, review unique legacy branch commits, and continue the real MicroBundle owner-contract investigation. The production codec, durable authoring persistence, and complete diegetic authoring loop remain public-readiness blockers.
+
+
+### Reconciliation snapshot correction — after audit documentation commits (2026-12-09)
+
+- The prior entry's 185-ahead / 5-behind comparison was taken before the branch-audit document, continuation update, and index link were committed. The current `forge/native-experience-authoring` head is now 188 ahead / 5 behind `development`, still diverged; PR #9 remains open and unmerged.
+- Behind-only branch CI checks returned no push workflow runs for the observed branch-tip SHAs. This is not a passing CI result; those branches remain deletion candidates only, not READY FOR OWNER DELETION.
+- Latest exact-head CI for `8d82b2a1a505ee15e5f3c530820f9fff2b151784` was in progress as run [48249200876](https://github.com/TrentBest/TheForge/actions/runs/48249200876). Verify completion on the final head before reporting green.
