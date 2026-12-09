@@ -255,6 +255,45 @@ public sealed class ForgeExperienceTests
     }
 
     [Fact]
+    public void DraftCanClearNestedTypedEditAndPrunesEmptyParents()
+    {
+        var source = new ForgeExperience(3036, "Clear nested typed edit");
+        source.AddMicroBundle(4036, "1.0.0");
+        var draft = new ForgeExperienceDraft(source);
+        var schema = new TheSingularityWorkshop.MicroBundleDomain.MicroBundleDefinition(
+            "Nested clear example",
+            new TheSingularityWorkshop.MicroBundleDomain.MicroBundleDescriptor(4036, "1.0.0"),
+            [new TheSingularityWorkshop.MicroBundleDomain.MicroBundleField(
+                "Settings",
+                TheSingularityWorkshop.MicroBundleDomain.MicroBundleFieldKind.Object,
+                children:
+                [
+                    new TheSingularityWorkshop.MicroBundleDomain.MicroBundleField(
+                        "Display.Name",
+                        TheSingularityWorkshop.MicroBundleDomain.MicroBundleFieldKind.Object,
+                        children:
+                        [
+                            new TheSingularityWorkshop.MicroBundleDomain.MicroBundleField(
+                                "Scale",
+                                TheSingularityWorkshop.MicroBundleDomain.MicroBundleFieldKind.Float,
+                                minimum: 0.25,
+                                maximum: 4.0)
+                        ])
+                ])]);
+        var path = new[] { "Settings", "Display.Name", "Scale" };
+
+        Assert.True(draft.TrySetFieldValue(4036, schema, path, ForgeFieldValue.FromFloat(1.5)).IsAccepted);
+        Assert.Equal(1, draft.Revision);
+        Assert.False(draft.ClearFieldValue(4036, new[] { "Settings", "Display.Name", "Missing" }));
+        Assert.Equal(1, draft.Revision);
+
+        Assert.True(draft.ClearFieldValue(4036, path));
+        Assert.Equal(2, draft.Revision);
+        Assert.False(draft.IsModified);
+        Assert.Empty(draft.GetFieldValues(4036));
+    }
+
+    [Fact]
     public void DraftRejectsNestedPathThroughNonObjectField()
     {
         var source = new ForgeExperience(3035, "Invalid nested path");
