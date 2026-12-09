@@ -2,7 +2,7 @@
 
 <img src="docs/assets/section-dividers/00-identity.svg" alt="" width="100%">
 
-[![Build](https://img.shields.io/github/actions/workflow/status/TrentBest/TheForge/forge.yml?branch=development&style=flat-square&logo=github)](https://github.com/TrentBest/TheForge/actions)
+[![Build](https://img.shields.io/github/actions/workflow/status/TrentBest/TheForge/forge.yml?branch=forge%2Fnative-experience-authoring&style=flat-square&logo=github)](https://github.com/TrentBest/TheForge/actions)
 
 ## 01 The problem
 
@@ -16,7 +16,7 @@ It belongs to The Singularity Workshop and is intended to participate in the sam
 
 ## 03 Why it is different
 
-**The Forge is fully diegetic.** It is a place within the authored Experience—not a conventional editor floating outside the world. The authored world remains around the creator; Forge tools are encountered and used in-world. The Forge can be tethered to a chosen place in an Experience rather than dictating where the Experience must happen.
+**The intended Forge experience is fully diegetic.** It is a place within the authored Experience—not a conventional editor floating outside the world. The authored world remains around the creator; Forge tools are encountered and used in-world. The Forge can be tethered to a chosen place in an Experience rather than dictating where the Experience must happen.
 
 The diegetic environment is the product requirement, not a decorative skin or optional future mode. The current provider-neutral .NET core is groundwork for the authoring model; it does **not** yet implement the full in-world environment or interaction loop. Documentation distinguishes implemented behavior from intended experience.
 
