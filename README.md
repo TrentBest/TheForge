@@ -12,7 +12,7 @@ Creating software often means stitching together tools, capabilities, configurat
 
 **The Forge is an Experience that creates Experiences and MicroBundles.**
 
-It belongs to The Singularity Workshop, and participates in the same Experience ecosystem it helps creators build. A creator can discover and compose reusable MicroBundles, create nested Experiences, configure capabilities, inspect relationships, and prepare portable artifacts.
+It belongs to The Singularity Workshop and is intended to participate in the same Experience ecosystem it helps creators build. The current provider-neutral core models a flat Experience with MicroBundle descriptors and opaque configuration, supports revisioned in-memory drafts and schema-validated typed edits, and reads/writes a versioned portable flat Experience artifact. Nested Experience composition, interactive discovery, production configuration codecs, durable project editing, and publication are not yet implemented.
 
 ## 03 Why it is different
 
