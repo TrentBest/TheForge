@@ -359,3 +359,13 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - The documentation-only predecessor `73b0c897cd3f490e9b9b084e1d27e54d2c501cf0` passed exact-head Actions run #326 (Restore, Build, Test): https://github.com/TrentBest/TheForge/actions/runs/48448994160. No Actions run has yet appeared for the duplicate-property implementation/test commits; verify the exact latest head before calling this code change green.
 - The workflow is configured for pushes to `forge/**` and runs Restore, Build, and Test only; it contains no publication or Pages deployment job.
 - No package publication, merge, rebase, retarget, branch deletion, release, Pages deployment, or `master` change was performed.
+
+
+### Follow-up — exact-head CI and StoryBuilder handoff (2026-12-10)
+
+- Exact-head Forge Actions run #331 passed Restore, Build, and Test on continuation commit `8666f5918546691df0254e7cd36aef6649e316db`: https://github.com/TrentBest/TheForge/actions/runs/48449202070.
+- The duplicate-property parser/test commit also passed run #330: https://github.com/TrentBest/TheForge/actions/runs/48449160905.
+- StoryBuilder issue #21 received comment [7571793643](https://github.com/TrentBest/StoryBuilder/issues/21#issuecomment-7571793643) with the upstream parameter-ID distinction, expanded consumer audit, and Pages metadata correction. TheForge issue #17 received comment [7571800584](https://github.com/TrentBest/TheForge/issues/17#issuecomment-7571800584) with implementation/CI evidence and the same handoff boundaries.
+- GitHub repository metadata currently reports `has_pages: true`; this supersedes earlier "Pages disabled" notes, but no deployment of the intended Workshop artifact has been verified or initiated. The authoring branch's workflow remains build/test only.
+- The latest observed comparison before this continuation update was 203 commits ahead / 5 behind `development`, status `diverged`; re-check after this commit. PR #9 remains open and non-mergeable.
+- No merge, rebase, retarget, release, package publication, branch deletion, Pages deployment, or `master` change was performed.
