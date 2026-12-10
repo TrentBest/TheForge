@@ -1,0 +1,32 @@
+name: Forge Workshop Pages Artifact
+
+on:
+  push:
+    branches:
+      - 'forge/**'
+    paths:
+      - 'site/**'
+      - 'docs/PAGES_EXPERIENCE.md'
+      - 'scripts/validate_pages.py'
+      - '.github/workflows/forge-pages-artifact.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    name: Validate and package review candidate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out exact source
+        uses: actions/checkout@v4
+      - name: Validate static experience
+        run: python3 scripts/validate_pages.py
+      - name: Package review artifact (no deployment)
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-workshop-pages-candidate
+          path: site/
+          if-no-files-found: error
+          retention-days: 14
