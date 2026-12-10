@@ -51,3 +51,11 @@ StoryBuilder remains the authority for canonical destination identity, visitor r
 ## Publication gate
 
 This branch may build and validate a review artifact. It must not deploy. A public route requires StoryBuilder's canonical destination decision and the Workshop's authorized CiAi publication path. No package release, merge, or master update is part of this candidate.
+
+
+## Exact candidate provenance
+
+- Station source/test links are pinned to the verified code/documentation snapshot `e325074f0077e331d9feae1cb06df457bbc6d2fe`; later commits changed the page's evidence links and supporting coordination/docs, not the referenced implementation snapshot.
+- The link-pinned static candidate passed [Forge Workshop Pages Artifact run #2](https://github.com/TrentBest/TheForge/actions/runs/48460788227) at page commit `3d231b89f78adb3fd61fd4cf4622382f49861372`.
+- Uploaded artifact: `forge-workshop-pages-candidate`, 6,764 bytes, SHA-256 `f10cc97b65a59a56f556ce543c096da61041b9d36250b5cf41e2ec096420ab3f`.
+- The artifact workflow validates and uploads only. It does not deploy to GitHub Pages or call CiAi.
