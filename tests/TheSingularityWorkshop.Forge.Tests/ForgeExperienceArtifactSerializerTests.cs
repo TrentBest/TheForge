@@ -122,6 +122,17 @@ public sealed class ForgeExperienceArtifactSerializerTests
     }
 
     [Fact]
+    public void DeserializerRejectsDuplicatePropertiesInsteadOfUsingLastValue()
+    {
+        var experience = new ForgeExperience(7107, "Duplicate property check");
+        var json = Encoding.UTF8.GetString(ForgeExperienceArtifactSerializer.Serialize(experience))
+            .Replace("\\"schemaVersion\\":1,", "\\"schemaVersion\\":1,\\"schemaVersion\\":1,", StringComparison.Ordinal);
+
+        Assert.Throws<JsonException>(() =>
+            ForgeExperienceArtifactSerializer.Deserialize(Encoding.UTF8.GetBytes(json)));
+    }
+
+    [Fact]
     public void DeserializerRejectsEmptyArtifactBytes()
     {
         Assert.Throws<ArgumentException>(() =>
