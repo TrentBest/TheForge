@@ -35,7 +35,7 @@ flowchart TD
 Lower-level packages must not acquire a dependency on The Forge.
 
 ## What the current core proves
-> **Parameter-ID caveat:** the first typed-edit API currently addresses fields by schema name because the pinned MicroBundleDomain contract has no stable parameter IDs. Treat this as a prototype. The intended durable configuration is parameter-ID + typed override; settle ID ownership, nested addressing, and version compatibility before defining a production payload codec. ProtocolAi may be an optional identity adapter, not a required Forge dependency.
+> **Parameter-ID caveat:** the first typed-edit API currently addresses fields by schema-name path segments. Forge pins the published MicroBundleDomain 1.0.1 package, while upstream development source now adds optional author-assigned `ParameterId` values, `HasStableParameterIds`, and a `WithId` builder. The upstream project still declares 1.0.1 and NuGet still lists 1.0.1 as latest, so Forge must not assume those newer source members are present in its pinned binary. Adopt the stable-ID contract only through a distinct versioned package or explicit source pin, then key durable overrides by IDs while retaining display paths for diagnostics. This schema identity change does not define payload encoding, rename/migration behavior, or a production codec. See [MicroBundle Configuration Contract Audit](microbundle-configuration-contract-audit.md). ProtocolAi may be an optional identity adapter, not a required Forge dependency.
 
 
 
