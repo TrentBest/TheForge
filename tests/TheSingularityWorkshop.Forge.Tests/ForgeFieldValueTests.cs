@@ -59,6 +59,50 @@ public sealed class ForgeFieldValueTests
     }
 
     [Fact]
+    public void ValidatorComparesInt64ValuesExactlyAboveDoubleIntegerPrecision()
+    {
+        const double exactBoundary = 9007199254740992d; // 2^53
+        var minimumSchema = new MicroBundleField("Count", MicroBundleFieldKind.Integer, null, exactBoundary, null);
+        var maximumSchema = new MicroBundleField("Count", MicroBundleFieldKind.Integer, null, null, exactBoundary);
+
+        var belowMinimum = Assert.Single(ForgeFieldValueValidator.Validate(
+            minimumSchema, ForgeFieldValue.FromInteger(9007199254740991L)));
+        var aboveMaximum = Assert.Single(ForgeFieldValueValidator.Validate(
+            maximumSchema, ForgeFieldValue.FromInteger(9007199254740993L)));
+
+        Assert.Equal("below-minimum", belowMinimum.Code);
+        Assert.Equal("above-maximum", aboveMaximum.Code);
+    }
+
+    [Fact]
+    public void ValidatorComparesIntegerValuesCorrectlyAgainstFractionalBounds()
+    {
+        var minimumSchema = new MicroBundleField("Count", MicroBundleFieldKind.Integer, null, -2.5, null);
+        var maximumSchema = new MicroBundleField("Count", MicroBundleFieldKind.Integer, null, null, 2.5);
+
+        Assert.Equal("below-minimum", Assert.Single(ForgeFieldValueValidator.Validate(
+            minimumSchema, ForgeFieldValue.FromInteger(-3))).Code);
+        Assert.Equal("above-maximum", Assert.Single(ForgeFieldValueValidator.Validate(
+            maximumSchema, ForgeFieldValue.FromInteger(3))).Code);
+        Assert.Empty(ForgeFieldValueValidator.Validate(
+            minimumSchema, ForgeFieldValue.FromInteger(-2)));
+        Assert.Empty(ForgeFieldValueValidator.Validate(
+            maximumSchema, ForgeFieldValue.FromInteger(2)));
+    }
+
+    [Fact]
+    public void ValidatorRejectsInvalidNumericSchemaBounds()
+    {
+        var reversed = new MicroBundleField("Count", MicroBundleFieldKind.Integer, null, 5, 2);
+        var notANumber = new MicroBundleField("Weight", MicroBundleFieldKind.Float, null, double.NaN, 2);
+
+        Assert.Equal("invalid-schema-bounds", Assert.Single(
+            ForgeFieldValueValidator.Validate(reversed, ForgeFieldValue.FromInteger(3))).Code);
+        Assert.Equal("invalid-schema-bounds", Assert.Single(
+            ForgeFieldValueValidator.Validate(notANumber, ForgeFieldValue.FromFloat(1))).Code);
+    }
+
+    [Fact]
     public void ValidatorUsesInvariantNumericSemanticsAndRejectsNonFiniteFloats()
     {
         var schema = new MicroBundleField("Weight", MicroBundleFieldKind.Float, 1.25, 0, 2);
