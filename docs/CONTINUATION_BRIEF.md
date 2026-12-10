@@ -66,7 +66,7 @@ Keep statuses honest: **Implemented** requires code and relevant tests; **Partia
 - [x] Confirm `.github/workflows/forge.yml` runs restore/build/test for the .NET 8 test project and has no package-publish job. Exact-commit CI passed for the documentation commits (PR run [37985504308](https://github.com/TrentBest/TheForge/actions/runs/37985504308), commit `0121b20aded4e83eafa1124f0803bd0f89179a31`).
 
 ### P1 — Complete a useful, testable authoring core
-- [ ] Decide the durable parameter identity contract before a production configuration codec: configuration should be parameter ID + typed override, not display-name strings. MicroBundleDomain 1.0.1 exposes field names but no stable parameter IDs; evaluate whether IDs belong in that domain contract or are supplied by an optional adapter.
+- [ ] Adopt MicroBundleDomain's upstream explicit `ParameterId` contract through a distinct versioned package or an explicit source pin; Forge currently consumes the published 1.0.1 package and must not assume the newer development-source API is present. Then migrate durable authored overrides to stable IDs and define rename/removal/version-migration semantics; keep display-name paths for diagnostics only.
 - [ ] Evaluate ProtocolAi as an optional name-to-integer identity adapter, without adding a mandatory dependency until the parameter-ID ownership/versioning contract is explicit.
 
 
