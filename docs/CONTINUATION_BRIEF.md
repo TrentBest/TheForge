@@ -348,3 +348,14 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Posted the expanded source/package/consumer findings to [TheForge issue #13](https://github.com/TrentBest/TheForge/issues/13), comment [7571759547](https://github.com/TrentBest/TheForge/issues/13#issuecomment-7571759547).
 - Comparison after these changes: `forge/native-experience-authoring` is 198 commits ahead / 5 behind `development`, status `diverged`. PR #9 remains open and non-mergeable.
 - Exact-head Forge Actions run #326 is currently in progress on `73b0c897cd3f490e9b9b084e1d27e54d2c501cf0`: https://github.com/TrentBest/TheForge/actions/runs/48448994160. Verify before reporting the docs checkpoint green.
+
+
+## Continuation update — strict artifact parsing hardening (2026-12-10)
+
+- Reviewed `ForgeExperienceArtifactSerializer` and its current tests. The version-1 envelope already rejects unknown properties and unsupported versions, but System.Text.Json's default handling does not reject duplicate known properties.
+- Added a pre-deserialization UTF-8 token pass that rejects duplicate property names within each JSON object, including nested objects, before the artifact is interpreted. This prevents ambiguous duplicate-key input from being silently accepted.
+- Added a regression test that duplicates the root `schemaVersion` property and expects `JsonException`.
+- Implementation commit: `80914e67f4299d4c2cff4f512551b4e29a694bbd`; initial test commit: `78004565f90fedede210d928788779c86e0585ef`; corrected test fixture commit: `3c7689e60c8ea94cd4d1d84e44f0cadfefb672cc`.
+- The documentation-only predecessor `73b0c897cd3f490e9b9b084e1d27e54d2c501cf0` passed exact-head Actions run #326 (Restore, Build, Test): https://github.com/TrentBest/TheForge/actions/runs/48448994160. No Actions run has yet appeared for the duplicate-property implementation/test commits; verify the exact latest head before calling this code change green.
+- The workflow is configured for pushes to `forge/**` and runs Restore, Build, and Test only; it contains no publication or Pages deployment job.
+- No package publication, merge, rebase, retarget, branch deletion, release, Pages deployment, or `master` change was performed.
