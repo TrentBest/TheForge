@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090f18">
+<meta name="description" content="The Forge Workshop — an evidence-led tour of Experience authoring, schema inspection, typed validation, portable artifacts, and runtime ownership boundaries.">
+<title>The Forge Workshop | The Singularity Workshop</title>
+<style>
+:root{color-scheme:dark;--ink:#e8edf2;--muted:#9baab8;--dim:#667789;--panel:#101c28;--panel2:#142433;--line:#294052;--cyan:#83e4ee;--amber:#ffca76;--green:#9be2b0;--red:#ff9b8f;--bg:#080e16;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3b4c 0,#0b1722 35%,var(--bg) 75%);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--cyan);text-underline-offset:3px}
+button,input{font:inherit}
+button{color:inherit;background:#173040;border:1px solid #416173;border-radius:4px;padding:.7rem 1rem;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--cyan);outline:2px solid transparent;box-shadow:0 0 0 2px #83e4ee44}
+button[aria-current=true]{background:#214253;border-color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+header{max-width:1200px;margin:auto;padding:1.25rem 1.5rem 0}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:1rem}
+.wordmark{letter-spacing:.2em;font-size:.78rem;color:var(--cyan);font-weight:700}
+.wordmark span{color:var(--muted);letter-spacing:.08em;font-weight:400}
+.status{font: .72rem var(--mono);color:var(--amber);border:1px solid #765c35;padding:.3rem .55rem;text-transform:uppercase;letter-spacing:.1em}
+main{max-width:1200px;margin:auto;padding:0 1.5rem 5rem}
+.hero{min-height:480px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:3rem;padding:5rem 0 4rem;position:relative}
+.eyebrow{font: .75rem var(--mono);color:var(--cyan);letter-spacing:.2em;text-transform:uppercase}
+h1{font-size:clamp(2.8rem,7vw,6.2rem);line-height:.94;letter-spacing:-.055em;margin:.8rem 0 1.4rem;max-width:720px}
+h1 em{font-style:normal;color:var(--cyan)}
+.lede{font-size:1.15rem;max-width:620px;color:#c2ced7}
+.hero-art{height:320px;position:relative;display:grid;place-items:center;isolation:isolate}
+.ring{position:absolute;border:1px solid #426276;border-radius:50%;width:290px;height:290px;transform:rotateX(68deg) rotateZ(-22deg);box-shadow:0 0 40px #65dce61a,inset 0 0 40px #65dce60d}
+.ring.two{width:220px;height:220px;transform:rotateX(68deg) rotateZ(35deg);border-color:#b28b52}
+.core{width:120px;height:120px;border:1px solid var(--cyan);background:linear-gradient(145deg,#24485a,#101a25);clip-path:polygon(50% 0,90% 18%,100% 60%,68% 100%,25% 92%,0 50%,14% 14%);display:grid;place-items:center;color:var(--cyan);font:700 1.4rem var(--mono);box-shadow:0 0 55px #6bdce633}
+.orbit-label{position:absolute;font: .68rem var(--mono);letter-spacing:.12em;color:var(--amber);text-transform:uppercase}
+.orbit-label.a{top:22px;right:3%}.orbit-label.b{bottom:28px;left:0}.orbit-label.c{bottom:50px;right:0}
+.introline{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:1rem 0;display:flex;gap:2rem;flex-wrap:wrap;color:var(--muted);font: .72rem var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.introline b{color:var(--green);font-weight:600}
+nav{display:flex;gap:.5rem;flex-wrap:wrap;padding:1.4rem 0 2rem;border-bottom:1px solid var(--line)}
+nav button{background:transparent;font-size:.88rem}
+.station{padding:4rem 0;border-bottom:1px solid var(--line);scroll-margin-top:2rem}
+.station-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem;margin-bottom:2rem}
+.station h2{font-size:clamp(1.8rem,4vw,3rem);line-height:1.05;letter-spacing:-.035em;margin:.45rem 0}
+.station p{color:var(--muted);max-width:720px}
+.stamp{white-space:nowrap;border:1px solid var(--line);padding:.35rem .6rem;color:var(--green);font: .68rem var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panel{background:linear-gradient(135deg,#132432,#0d1722);border:1px solid var(--line);padding:1.35rem;position:relative}
+.panel:before{content:"";position:absolute;left:-1px;top:0;width:3px;height:48px;background:var(--cyan)}
+.panel h3{font-size:1rem;margin:0 0 .7rem;letter-spacing:.04em}
+.panel p{margin:.4rem 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.meta{font: .72rem var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.12em}
+.value{font:1rem var(--mono);color:var(--cyan);overflow-wrap:anywhere}
+.schema-row{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid #233849}
+.schema-row:last-child{border:0}
+.schema-row small{display:block;color:var(--muted)}
+.code{background:#07111a;border:1px solid #263d4e;padding:1rem;overflow:auto;font: .8rem/1.6 var(--mono);color:#c5d5df;white-space:pre-wrap;overflow-wrap:anywhere}
+input{background:#07111a;border:1px solid #476174;border-radius:3px;color:var(--ink);padding:.7rem;width:min(100%,330px);font-family:var(--mono)}
+.control{display:flex;align-items:end;gap:.8rem;flex-wrap:wrap;margin:1.2rem 0}
+.control label{display:grid;gap:.4rem;color:var(--muted);font-size:.8rem}
+.diagnostic{padding:.8rem 1rem;margin-top:1rem;border-left:3px solid var(--green);background:#11251f;color:#d9f4df}
+.diagnostic.error{border-color:var(--red);background:#2b1719;color:#ffe0dc}
+.revision{font: .75rem var(--mono);color:var(--amber)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;align-items:stretch;margin:1.5rem 0}
+.node{padding:1rem .8rem;border:1px solid var(--line);background:#0b1721;min-height:120px}
+.node strong{display:block;color:var(--cyan);margin-bottom:.4rem}
+.node small{color:var(--muted)}
+.arrow{display:none}
+.evidence{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.4rem}
+.evidence a{font-size:.83rem;border-bottom:1px solid #416173;padding:.25rem 0}
+footer{max-width:1200px;margin:auto;padding:2rem 1.5rem 4rem;color:var(--dim);font-size:.78rem;border-top:1px solid var(--line)}
+footer strong{color:var(--muted)}
+.hidden{display:none!important}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:3.5rem 0 2.5rem;gap:0}.hero-art{height:230px}.ring{width:210px;height:210px}.ring.two{width:160px;height:160px}.core{width:90px;height:90px}.station-head{display:block}.stamp{display:inline-block;margin-top:.5rem}.cols{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.node{min-height:0}}
+@media(prefers-reduced-motion:no-preference){.core{animation:pulse 6s ease-in-out infinite alternate}.ring{animation:orbit 28s linear infinite}@keyframes pulse{to{filter:brightness(1.35);box-shadow:0 0 80px #6bdce655}}@keyframes orbit{to{transform:rotateX(68deg) rotateZ(338deg)}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mast"><div class="wordmark">THE SINGULARITY WORKSHOP <span>/ THE FORGE</span></div><div class="status">Review candidate · not deployed</div></div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <div class="eyebrow">A place of making and composition</div>
+      <h1 id="title">The Forge<br><em>Workshop.</em></h1>
+      <p class="lede">An Experience that creates Experiences. Walk the authoring boundary: inspect a capability schema, make a revisioned typed edit, examine a portable artifact, and follow the handoff to the systems that compose and execute.</p>
+      <p><button id="enter">Enter the workshop ↓</button></p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="ring"></div><div class="ring two"></div><div class="core">F / 01</div>
+      <span class="orbit-label a">Authoring</span><span class="orbit-label b">Validation</span><span class="orbit-label c">Handoff</span>
+    </div>
+  </section>
+  <div class="introline"><span><b>Implemented</b> authoring core</span><span><b>Fixture</b> schema demo</span><span><b>Illustrative</b> spatial shell</span><span>Runtime boundary preserved</span></div>
+  <nav aria-label="Workshop stations">
+    <button data-target="inspection" aria-current="true">01 · Capability Inspection</button>
+    <button data-target="bench" aria-current="false">02 · Authoring Bench</button>
+    <button data-target="vault" aria-current="false">03 · Artifact Vault</button>
+    <button data-target="observatory" aria-current="false">04 · Assembly Observatory</button>
+  </nav>
+
+  <section class="station" id="inspection" aria-labelledby="inspection-title">
+    <div class="station-head"><div><div class="eyebrow">Station 01 / Inspect before you compose</div><h2 id="inspection-title">Capability Inspection</h2><p>The Forge reads a detached MicroBundle definition. Identity, version, dependencies, providers, nested fields, defaults, and numeric bounds can be inspected without loading or executing the capability.</p></div><span class="stamp">Core implemented</span></div>
+    <div class="cols">
+      <div class="panel">
+        <div class="meta">Example capability · fixture only</div><h3>Mass Properties</h3>
+        <div class="schema-row"><div><strong>Identity</strong><small>MicroBundle ID</small></div><span class="value">4102</span></div>
+        <div class="schema-row"><div><strong>Version</strong><small>Exact schema revision</small></div><span class="value">1.0.0</span></div>
+        <div class="schema-row"><div><strong>Dependencies</strong><small>Declared bundle IDs</small></div><span class="value">[1201]</span></div>
+        <div class="schema-row"><div><strong>Providers</strong><small>Opaque provider identifiers</small></div><span class="value">[physics.mass]</span></div>
+      </div>
+      <div class="panel">
+        <div class="meta">Detached schema projection</div><h3>Fields</h3>
+        <div class="schema-row"><div><strong>Density</strong><small>Float · inclusive bounds</small></div><span class="value">0.0 – 1000.0</span></div>
+        <div class="schema-row"><div><strong>Label</strong><small>String · display default</small></div><span class="value">"Steel"</span></div>
+        <div class="schema-row"><div><strong>Physical</strong><small>Object · nested fields</small></div><span class="value">2 children</span></div>
+        <p class="meta">This browser station uses an authored fixture. It is not a live domain MicroBundle or a production payload consumer.</p>
+      </div>
+    </div>
+    <div class="evidence"><a href="https://github.com/TrentBest/TheForge/blob/forge/native-experience-authoring/src/TheSingularityWorkshop.Forge/MicroBundleSchemaInspector.cs">Schema inspector source ↗</a><a href="https://github.com/TrentBest/TheForge/blob/forge/native-experience-authoring/tests/TheSingularityWorkshop.Forge.Tests/MicroBundleSchemaInspectorTests.cs">Inspector tests ↗</a></div>
+  </section>
+
+  <section class="station" id="bench" aria-labelledby="bench-title">
+    <div class="station-head"><div><div class="eyebrow">Station 02 / Change with evidence</div><h2 id="bench-title">Authoring Bench</h2><p>Try an integer edit against an inclusive schema bound. The browser model below is a teaching instrument; the production .NET draft uses exact Int64 comparison and advances its revision only when an accepted edit changes the value.</p></div><span class="stamp">Core implemented · browser model</span></div>
+    <div class="panel">
+      <div class="meta">Fixture field · Integer</div><h3>Maximum permitted count: 9,007,199,254,740,992 (2^53)</h3>
+      <div class="control"><label for="count">Proposed value <input id="count" value="9007199254740993" inputmode="numeric" autocomplete="off"></label><button id="validate">Validate edit</button><button id="reset" type="button">Reset fixture</button></div>
+      <div class="revision">Draft revision <span id="revision">0</span> · last accepted value <span id="accepted">—</span></div>
+      <div id="diagnostic" class="diagnostic error" role="status" aria-live="polite">The initial value is outside the fixture's inclusive range. Validate to inspect the diagnostic.</div>
+    </div>
+    <div class="evidence"><a href="https://github.com/TrentBest/TheForge/blob/forge/native-experience-authoring/src/TheSingularityWorkshop.Forge/ForgeFieldValue.cs">Typed value validator ↗</a><a href="https://github.com/TrentBest/TheForge/blob/forge/native-experience-authoring/src/TheSingularityWorkshop.Forge/ForgeExperienceDraft.cs">Revisioned draft source ↗</a><a href="https://github.com/TrentBest/TheForge/blob/forge/native-experience-authoring/tests/TheSingularityWorkshop.Forge.Tests/ForgeFieldValueTests.cs">Numeric boundary tests ↗</a><a href="https://github.com/TrentBest/TheForge/actions/runs/48459218288">Exact test run · 43/43 ↗</a></div>
+  </section>
+
+  <section class="station" id="vault" aria-labelledby="vault-title">
+    <div class="station-head"><div><div class="eyebrow">Station 03 / Preserve the authoring envelope</div><h2 id="vault-title">Artifact Vault</h2><p>The portable schema-v1 Experience artifact preserves Experience identity, ontology coordinates, MicroBundle identity/version, dependency/provider declarations, and opaque configuration bytes. It is not the runtime manifest and does not persist the draft's typed editor-value dictionary.</p></div><span class="stamp">Serializer implemented</span></div>
+    <div class="cols">
+      <div class="panel"><div class="meta">Portable envelope · illustrative sample</div><h3>Experience artifact</h3><pre class="code" id="artifact">{
+  "format": "thesingularityworkshop.experience",
+  "schemaVersion": 1,
+  "experienceId": 9001,
+  "name": "Workshop Sample",
+  "ontology": [1, 2, 3],
+  "microBundles": [{
+    "id": 4102,
+    "version": "1.0.0",
+    "dependencies": [1201],
+    "providers": ["physics.mass"],
+    "configuration": "AQID"
+  }]
+}</pre><button id="download">Download sample envelope</button></div>
+      <div class="panel"><div class="meta">What crosses the boundary</div><h3>Preserved vs. not implied</h3>
+        <div class="schema-row"><div><strong>Preserved</strong><small>Stable identity/version metadata and opaque bytes</small></div><span class="value">v1</span></div>
+        <div class="schema-row"><div><strong>Not persisted</strong><small>Typed in-memory draft values</small></div><span class="value">—</span></div>
+        <div class="schema-row"><div><strong>Not established</strong><small>Production codec / payload wire format</small></div><span class="value">—</span></div>
+        <p class="meta">Download is a browser-created example envelope, not output from the .NET serializer.</p>
+      </div>
+    </div>
+    <div class="evidence"><a href="https://github.com/TrentBest/TheForge/blob/forge/native-experience-authoring/src/TheSingularityWorkshop.Forge/ForgeExperienceArtifactSerializer.cs">Artifact serializer source ↗</a><a href="https://github.com/TrentBest/TheForge/blob/forge/native-experience-authoring/tests/TheSingularityWorkshop.Forge.Tests/ForgeExperienceArtifactSerializerTests.cs">Serializer tests ↗</a><a href="https://github.com/TrentBest/TheForge/blob/forge/native-experience-authoring/docs/microbundle-configuration-contract-audit.md">Configuration contract audit ↗</a></div>
+  </section>
+
+  <section class="station" id="observatory" aria-labelledby="observatory-title">
+    <div class="station-head"><div><div class="eyebrow">Station 04 / Know who owns the next step</div><h2 id="observatory-title">Assembly Observatory</h2><p>The Forge authors and prepares definitions. It does not take over composition or execution. This station is an architecture view, not a live workflow or runtime integration.</p></div><span class="stamp">Boundary defined</span></div>
+    <div class="flow" aria-label="Ownership handoff sequence">
+      <div class="node"><strong>THE FORGE</strong><small>Authors Experiences, inspects schemas, validates edits, prepares portable artifacts.</small></div>
+      <div class="node"><strong>FSM_COS</strong><small>Composes MicroBundles and constructs RuntimeAssembly under its own contract.</small></div>
+      <div class="node"><strong>FSM_Execution</strong><small>Owns workflow execution and orchestration after composition.</small></div>
+      <div class="node"><strong>HOST</strong><small>Provides platform facilities and manifests the result.</small></div>
+    </div>
+    <div class="panel"><div class="meta">The rule</div><h3>Forge authors. FSM_COS composes. FSM_Execution executes. The host manifests the result.</h3><p>Forge's current Compile() bridge projects to the released FSM_COS RuntimeManifest contract. It is limited and is not a lossless publication pipeline or proof of live execution.</p></div>
+    <div class="evidence"><a href="https://github.com/TrentBest/TheForge/blob/forge/native-experience-authoring/docs/ARCHITECTURE.md">Forge architecture ↗</a><a href="https://github.com/TrentBest/TheForge/blob/forge/native-experience-authoring/docs/experience-composition-design.md">Composition design ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS">FSM_COS ↗</a><a href="https://github.com/TrentBest/FSM_Execution">FSM_Execution ↗</a></div>
+  </section>
+</main>
+<footer><strong>THE SINGULARITY WORKSHOP · THE FORGE</strong><p>This is a review candidate assembled from source-backed facts and explicitly labelled browser fixtures. The diegetic spatial environment is illustrative here. No live MicroBundle payload is consumed, no runtime workflow is executed, and no public Pages deployment is claimed.</p><p>Canonical destination identity and visitor placement remain StoryBuilder-owned decisions.</p></footer>
+<script>
+(() => {
+  const enter = document.getElementById('enter');
+  enter.addEventListener('click', () => document.getElementById('inspection').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
+  document.querySelectorAll('nav button').forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(item => item.setAttribute('aria-current', String(item === button)));
+    document.getElementById(button.dataset.target).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }));
+  const input = document.getElementById('count');
+  const diagnostic = document.getElementById('diagnostic');
+  const revision = document.getElementById('revision');
+  const accepted = document.getElementById('accepted');
+  let lastAccepted = null;
+  let rev = 0;
+  const minimum = 0n;
+  const maximum = 9007199254740992n;
+  document.getElementById('validate').addEventListener('click', () => {
+    const raw = input.value.trim();
+    if (!/^-?\d+$/.test(raw)) {
+      diagnostic.className = 'diagnostic error';
+      diagnostic.textContent = 'Rejected · enter a whole-number Int64 value.';
+      return;
+    }
+    let candidate;
+    try { candidate = BigInt(raw); } catch {
+      diagnostic.className = 'diagnostic error';
+      diagnostic.textContent = 'Rejected · the value is not a valid integer.';
+      return;
+    }
+    if (candidate < -9223372036854775808n || candidate > 9223372036854775807n) {
+      diagnostic.className = 'diagnostic error';
+      diagnostic.textContent = 'Rejected · outside the signed 64-bit integer domain.';
+      return;
+    }
+    if (candidate < minimum || candidate > maximum) {
+      diagnostic.className = 'diagnostic error';
+      diagnostic.textContent = 'Rejected · value ' + candidate.toString() + ' is outside the inclusive range 0–' + maximum.toString() + '. Draft and revision remain unchanged.';
+      return;
+    }
+    if (lastAccepted !== candidate) { lastAccepted = candidate; rev++; }
+    revision.textContent = String(rev);
+    accepted.textContent = candidate.toString();
+    diagnostic.className = 'diagnostic';
+    diagnostic.textContent = 'Accepted · exact integer comparison succeeded. ' + (rev ? 'An accepted change advances the draft revision; revalidating the same value is a no-op.' : '');
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    input.value = '9007199254740993'; lastAccepted = null; rev = 0;
+    revision.textContent = '0'; accepted.textContent = '—';
+    diagnostic.className = 'diagnostic error';
+    diagnostic.textContent = 'Reset · the initial value is outside the fixture range.';
+  });
+  document.getElementById('download').addEventListener('click', () => {
+    const bytes = new Blob([document.getElementById('artifact').textContent], {type:'application/json'});
+    const url = URL.createObjectURL(bytes);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'forge-workshop-sample.experience.json';
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  });
+})();
+</script>
+</body>
+</html>
