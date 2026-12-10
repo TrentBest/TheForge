@@ -1,6 +1,6 @@
 # Forge-Owned Configuration and Manifest Boundary
 
-> **Status:** Partial implementation. The revisioned draft, immutable typed field-value model, schema validator, and version-1 portable Experience JSON envelope are implemented. Stable parameter IDs, durable typed-override documents, a production MicroBundle codec, and lossless compilation into a newer runtime contract remain future work.
+> **Status:** Partial implementation. The revisioned draft, immutable typed field-value model, schema validator, and version-1 portable Experience JSON envelope are implemented. The published MicroBundleDomain 1.0.1 dependency currently consumed by Forge does not provide the newer stable-parameter-ID API now present in upstream development source; adopting it requires an explicitly versioned dependency. Durable typed-override documents, a production MicroBundle codec, and lossless compilation into a newer runtime contract remain future work.
 
 ## Decision
 
@@ -24,7 +24,7 @@ Ownership of the authored data does not mean Forge should invent the meaning of 
 ## Three things that must not be conflated
 ## Parameter identity is the next schema decision
 
-The current typed-edit API addresses fields through exact schema-name path segments. Nested paths are represented as a sequence rather than a dotted string, so names containing dots remain unambiguous. MicroBundleDomain still exposes no stable parameter ID; treat these names as authoring-time addressing, not final durable configuration identity.
+The current typed-edit API addresses fields through exact schema-name path segments. Nested paths are represented as a sequence rather than a dotted string, so names containing dots remain unambiguous. Forge's pinned MicroBundleDomain 1.0.1 dependency does not expose stable parameter IDs. Upstream MicroBundleDomain development source has since added optional author-assigned `ParameterId`, `HasStableParameterIds`, and a `WithId` builder; those IDs are unique across nested definitions and are not inferred from display names or paths. The package project still declares version 1.0.1, so Forge must not assume the newer source API is present in the published 1.0.1 binary. See [MicroBundle Configuration Contract Audit](microbundle-configuration-contract-audit.md). Until a distinct package release or explicit source-pinned dependency is adopted, names remain authoring-time addressing, not final durable configuration identity.
 
 The intended configuration shape should be **parameter identity + typed override value**. A human-readable field name is useful for authoring and diagnostics, but should not silently become the durable wire identity. Before implementing a production codec or portable configuration file, settle:
 
@@ -99,9 +99,9 @@ Do not describe these future capabilities as complete merely because the schema 
 
 ## Real MicroBundle pilot audit
 
-- `TheSingularityWorkshop.Experiences` currently contains two concrete `IMicroBundle` implementations that were inspected: `ForgeMicroBundle` (Experience portal UI) and `ElementMicroBundle` (atomic Element definition). Neither currently exposes a `MicroBundleDefinition` with configurable fields, so neither is yet a valid production codec pilot.
-- The Forge Experience bundle builds a GUI tree in `Load` and does not consume a configuration payload. The Element bundle exposes a semantic `Element` definition but likewise has no editor-time configuration schema or payload reader.
-- Therefore the blocker is now more specific: the ecosystem has real MicroBundles, but the inspected candidates are not configurable MicroBundles. Select a domain capability whose implementation actually reads `IMicroBundleLoadContext` configuration, then obtain its owner's schema and payload contract before implementing a production codec. Do not retrofit configuration into the Forge portal merely to make it a test fixture.
+- The Experiences audit now includes `ForgeMicroBundle`, `ElementMicroBundle`, `CastleSiegeMicroBundle`, the Drone Construction MicroBundles, `MonikerMicroBundle`, and `MonikerWaveMotionMicroBundle`.
+- The inspected `Load` methods either build a static GUI/domain surface or only validate the supplied context; none reads configuration bytes through `IMicroBundleLoadContext.TryGetConfiguration`. Moniker and MonikerWave export empty resolved-configuration payloads in repository-source mode.
+- These are real MicroBundles, but none of the inspected candidates is a production configuration consumer. Select a domain capability whose implementation actually reads configuration, then obtain its owner's schema and payload contract before implementing a codec. Do not retrofit configuration into the Forge portal merely to make it a fixture. See [MicroBundle Configuration Contract Audit](microbundle-configuration-contract-audit.md) for the source-by-source findings.
 
 ## Acceptance criteria for the next increment
 
