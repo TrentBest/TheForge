@@ -1,0 +1,53 @@
+# The Forge Workshop — Pages Experience Candidate
+
+> **Status:** Review candidate only. The browser artifact is not deployed, and StoryBuilder has not assigned a canonical destination ID or visitor route. The spatial foundry shell is illustrative; the interactive stations are bounded browser teaching instruments backed by exact source/test links.
+
+## Visitor promise
+
+**The Forge is the Workshop's place of making and composition: an Experience that creates Experiences.**
+
+The visitor is invited into an authoring institution rather than a conventional package landing page. Four stations tell one technical story:
+
+1. **Capability Inspection** — inspect identity, version, dependencies, providers, nested fields, defaults, and bounds. The page uses an explicitly labelled fixture, not a live MicroBundle consumer.
+2. **Authoring Bench** — exercise an integer-bound validation example, including the precision boundary above 2^53. The browser instrument uses BigInt so its own teaching behavior does not repeat JavaScript Number precision loss. The production .NET implementation and tests remain the authority.
+3. **Artifact Vault** — inspect and download an illustrative schema-v1 envelope. It is explicitly labelled as browser-created example JSON, not output from the .NET serializer. The page explains that typed draft values are not persisted by artifact v1.
+4. **Assembly Observatory** — follow the ownership boundary: Forge authors; FSM_COS composes; FSM_Execution executes; the host manifests the result. This is an architecture view, not live runtime execution.
+
+## Truth labels and authority
+
+| Presentation | Status | Authority |
+|---|---|---|
+| .NET schema inspection, typed values, validation, revisioned draft edits, flat artifact serializer | Implemented and tested | TheForge source and tests |
+| Browser-side integer validation and downloadable example envelope | Illustrative teaching model | This page's source; not a substitute for .NET execution |
+| Spatial gantry/foundry appearance | Illustrative presentation | StoryBuilder owns authored scene/canon if adopted |
+| Production MicroBundle configuration codec | Not established | Requires a versioned schema identity contract and a real consumer-owned payload contract |
+| Runtime assembly/execution | Downstream ownership | FSM_COS and FSM_Execution |
+| Destination identity, route, visitor pacing, narrative continuity | Not assigned here | StoryBuilder |
+
+## Evidence links
+
+- [Schema inspection implementation](../src/TheSingularityWorkshop.Forge/MicroBundleSchemaInspector.cs)
+- [Schema inspection tests](../tests/TheSingularityWorkshop.Forge.Tests/MicroBundleSchemaInspectorTests.cs)
+- [Typed values and validation](../src/TheSingularityWorkshop.Forge/ForgeFieldValue.cs)
+- [Typed value tests, including exact Int64 bounds](../tests/TheSingularityWorkshop.Forge.Tests/ForgeFieldValueTests.cs)
+- [Revisioned draft implementation](../src/TheSingularityWorkshop.Forge/ForgeExperienceDraft.cs)
+- [Portable artifact serializer](../src/TheSingularityWorkshop.Forge/ForgeExperienceArtifactSerializer.cs)
+- [Artifact serializer tests](../tests/TheSingularityWorkshop.Forge.Tests/ForgeExperienceArtifactSerializerTests.cs)
+- [MicroBundle configuration contract audit](microbundle-configuration-contract-audit.md)
+- [Latest exact-head authoring validation](https://github.com/TrentBest/TheForge/actions/runs/48459218288)
+
+## Host and accessibility notes
+
+- The page is static HTML/CSS/JavaScript with no external runtime dependencies.
+- Station navigation is keyboard-operable; the validation result is announced through a live region.
+- Reduced-motion preferences disable the decorative orbit animation and smooth scrolling.
+- The interactive bench uses BigInt and rejects values outside signed Int64 before applying the fixture's inclusive bounds.
+- The download is an example envelope only. It does not invoke the .NET serializer, persist a draft, or create a runtime-ready package.
+
+## StoryBuilder handoff
+
+StoryBuilder remains the authority for canonical destination identity, visitor route, scene pacing, continuity, and placement in the shared Workshop. This candidate intentionally assigns no destination ID and invents no scene canon. TheForge owns the technical claims and evidence links.
+
+## Publication gate
+
+This branch may build and validate a review artifact. It must not deploy. A public route requires StoryBuilder's canonical destination decision and the Workshop's authorized CiAi publication path. No package release, merge, or master update is part of this candidate.
