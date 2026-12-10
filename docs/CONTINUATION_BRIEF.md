@@ -320,3 +320,22 @@ Reviewed the actual Forge draft implementation and the current Experiences candi
 Documentation commit: `8ede8ced3fce669bcb3c10ea60c4718ea594fafe`.
 Exact-head push workflow run #318 was queued when this brief was updated: https://github.com/TrentBest/TheForge/actions/runs/48254019952. Recheck its conclusion before treating this documentation change as verified.
 Branch comparison immediately before this documentation commit: `forge/native-experience-authoring` was 189 ahead / 5 behind `development`; the latest documentation commit adds one further branch-only commit. No merge, rebase, retarget, branch deletion, release, publication, or Pages deployment was performed.
+
+
+
+## Continuation update — upstream parameter identity discovery and consumer audit (2026-12-10)
+
+A deeper audit of the current MicroBundleDomain and Experiences development sources refined the production configuration blocker.
+
+- Forge still references the published `TheSingularityWorkshop.MicroBundleDomain` package `1.0.1`.
+- Upstream MicroBundleDomain `development` now defines optional author-assigned `MicroBundleField.ParameterId`, `MicroBundleDefinition.HasStableParameterIds`, and `MicroBundleFieldBuilder.WithId(...)`. The implementation validates globally unique IDs across nested fields and explicitly forbids deriving identity from display names or paths.
+- The upstream project file still declares package version `1.0.1`; the public NuGet listing reports `1.0.1` as latest, last updated 2026-10-03. Do not assume the newer development-source API is present in the published binary or consume it silently under the same version. A distinct versioned package or explicit source-pinned dependency is required before Forge integrates those members.
+- This is a schema-identity improvement only. `IMicroBundleLoadContext.TryGetConfiguration` supplies opaque bytes; `IMicroBundleResolvedConfiguration` requires deterministic, reloadable effective configuration bytes. Neither defines a universal wire format.
+- Expanded the Experiences audit to include Forge, Element, CastleSiege, Drone Construction, Moniker, and MonikerWave MicroBundles. None of the inspected implementations reads configuration through `TryGetConfiguration`; Moniker and MonikerWave export empty resolved-configuration payloads. No honest production codec pilot has been identified.
+- Added [MicroBundle Configuration Contract Audit](microbundle-configuration-contract-audit.md) with source links, consumer findings, and the required next vertical slice.
+- Reconciled [Forge-Owned Configuration Boundary](forge-owned-configuration-boundary.md) and [Tooling Provider: First Vertical Slice](tooling-provider-first-vertical-slice.md) so they distinguish the pinned package from upstream development source and do not overstate payload support. Added the audit to [DOCUMENTATION_INDEX.md](../DOCUMENTATION_INDEX.md).
+- Documentation commits: audit `238cff0d7469cf86729eb86ce89a9a842b69afc8`; configuration boundary `4dbd7a8d00e20c392b1a7d658d5e6c5615c1863d`; vertical-slice note `3e9078a94e90b7e2f427c9a38153c2629aa27d87`; index `3001c5eb8fc70db83405f298035dd81714f475f5`.
+- GitHub's PR repository metadata now reports `has_pages: true`, superseding earlier continuation notes that Pages were disabled. This does not prove that the intended artifact is deployed or that the public site is correct; no deployment was initiated. The current TheForge workflow in the working branch is build/test only.
+- StoryBuilder's latest coordination still leaves destination identity/placement for owner confirmation. Do not invent a canonical destination ID or scene references.
+- PR #9 remains open, unmerged, and non-mergeable; the working branch remains diverged from `development`. Re-check the exact comparison and Actions result after this continuation update.
+- No package publication, merge, rebase, retarget, branch deletion, release, Pages deployment, or `master` change was performed.
