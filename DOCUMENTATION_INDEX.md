@@ -7,7 +7,7 @@ The README is the front door. Use this index to move from orientation to the spe
 | If you want to... | Start here |
 |---|---|
 | Resume work after a conversation reset; see the ordered implementation queue, boundaries, and current proof requirements | [Forge Continuation Brief](docs/CONTINUATION_BRIEF.md) |
-| Review the current branch inventory, ahead/behind evidence, and owner-only deletion candidates | [Branch Reconciliation](docs/BRANCH_RECONCILIATION.md) |
+| Review the current branch inventory, ahead/behind evidence, and owner-only deletion candidates | [Branch Reconciliation](docs/BRANCH_RECONCILIATION.md) |\n| Review the four-station Forge Workshop Pages candidate, evidence links, truth labels, and publication gate | [The Forge Workshop Pages Experience](docs/PAGES_EXPERIENCE.md) |
 | Understand what The Forge is and what it owns | [README](README.md) |
 | Explore what diegetic (in-world) authoring should mean, and the product and architecture questions it raises | [Diegetic Experience Authoring: Questions and Design Principles](docs/diegetic-experience-authoring.md) |
 | Understand the proposed standalone HTTP-agent package, optional ProtocolAi/GrammarAi integrations, and the living Forge's Hermit/minion/Titan visual language | [HeadlessAi and the Living Forge](docs/headless-ai-and-living-forge.md) |
