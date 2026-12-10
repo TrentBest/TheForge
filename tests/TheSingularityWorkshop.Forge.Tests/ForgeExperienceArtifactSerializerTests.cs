@@ -133,6 +133,18 @@ public sealed class ForgeExperienceArtifactSerializerTests
     }
 
     [Fact]
+    public void DeserializerRejectsDuplicatePropertiesInsideNestedMicroBundleObjects()
+    {
+        var experience = new ForgeExperience(7108, "Nested duplicate property check");
+        experience.AddMicroBundle(7208, "1.0.0");
+        var json = Encoding.UTF8.GetString(ForgeExperienceArtifactSerializer.Serialize(experience))
+            .Replace("\"version\":\"1.0.0\",", "\"version\":\"1.0.0\",\"version\":\"1.0.0\",", StringComparison.Ordinal);
+
+        Assert.Throws<JsonException>(() =>
+            ForgeExperienceArtifactSerializer.Deserialize(Encoding.UTF8.GetBytes(json)));
+    }
+
+    [Fact]
     public void DeserializerRejectsEmptyArtifactBytes()
     {
         Assert.Throws<ArgumentException>(() =>
