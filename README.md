@@ -50,7 +50,7 @@ The diegetic environment is the product requirement, not a decorative skin or op
 
 ## How to explore the work
 
-- [Documentation index](DOCUMENTATION_INDEX.md) — a guided map of the design, contracts, and implementation.
+- [Forge Workshop Pages candidate](site/index.html) — a four-station, evidence-linked browser tour; review artifact only, not deployed.\n- [Pages experience brief](docs/PAGES_EXPERIENCE.md) — visitor promise, source evidence, truth labels, and StoryBuilder publication gate.\n- [Documentation index](DOCUMENTATION_INDEX.md) — a guided map of the design, contracts, and implementation.
 - [Diegetic Experience Authoring](docs/diegetic-experience-authoring.md) — the in-world product model and its design constraints.
 - [Experience Composition](docs/experience-composition-design.md) — current implementation and nested-composition direction.
 - [Forge-Owned Configuration Boundary](docs/forge-owned-configuration-boundary.md) — authored values, codecs, and runtime manifest boundaries.
