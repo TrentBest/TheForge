@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Numerics;
 using TheSingularityWorkshop.MicroBundleDomain;
 
 namespace TheSingularityWorkshop.Forge;
@@ -125,10 +126,18 @@ public static class ForgeFieldValueValidator
             return;
         }
 
+        if (field.Kind is MicroBundleFieldKind.Integer or MicroBundleFieldKind.Float &&
+            !HasValidBounds(field))
+        {
+            diagnostics.Add(new("invalid-schema-bounds", path,
+                "Numeric schema bounds must not be NaN, and the minimum cannot exceed the maximum."));
+            return;
+        }
+
         switch (value.Kind)
         {
             case ForgeFieldValueKind.Integer:
-                ValidateNumber(value.IntegerValue!.Value, field, path, diagnostics);
+                ValidateInteger(value.IntegerValue!.Value, field, path, diagnostics);
                 break;
             case ForgeFieldValueKind.Float:
                 if (!double.IsFinite(value.FloatValue!.Value))
@@ -136,7 +145,7 @@ public static class ForgeFieldValueValidator
                     diagnostics.Add(new("non-finite-number", path, "Float values must be finite."));
                     break;
                 }
-                ValidateNumber(value.FloatValue.Value, field, path, diagnostics);
+                ValidateFloat(value.FloatValue.Value, field, path, diagnostics);
                 break;
             case ForgeFieldValueKind.Object:
                 var duplicateNames = field.Children
@@ -171,7 +180,48 @@ public static class ForgeFieldValueValidator
         }
     }
 
-    private static void ValidateNumber(
+    private static bool HasValidBounds(MicroBundleField field)
+    {
+        if (field.Minimum is double minimum && double.IsNaN(minimum))
+            return false;
+        if (field.Maximum is double maximum && double.IsNaN(maximum))
+            return false;
+        return field.Minimum is not double min || field.Maximum is not double max || min <= max;
+    }
+
+    private static void ValidateInteger(
+        long value,
+        MicroBundleField field,
+        string path,
+        List<ForgeFieldValueDiagnostic> diagnostics)
+    {
+        if (field.Minimum is double minimum && CompareIntegerToBound(value, minimum) < 0)
+            diagnostics.Add(new("below-minimum", path,
+                $"Value {value.ToString(CultureInfo.InvariantCulture)} is below the minimum {minimum.ToString(CultureInfo.InvariantCulture)}."));
+        if (field.Maximum is double maximum && CompareIntegerToBound(value, maximum) > 0)
+            diagnostics.Add(new("above-maximum", path,
+                $"Value {value.ToString(CultureInfo.InvariantCulture)} exceeds the maximum {maximum.ToString(CultureInfo.InvariantCulture)}."));
+    }
+
+    // Compare the exact Int64 value with the exact IEEE-754 bound. Converting the
+    // integer to double first loses precision for distinct values above 2^53.
+    private static int CompareIntegerToBound(long value, double bound)
+    {
+        if (double.IsPositiveInfinity(bound))
+            return -1;
+        if (double.IsNegativeInfinity(bound))
+            return 1;
+
+        var truncatedBound = new BigInteger(bound);
+        var comparison = new BigInteger(value).CompareTo(truncatedBound);
+        if (comparison != 0 || bound == Math.Truncate(bound))
+            return comparison;
+
+        // The integer equals trunc(bound); account for the discarded fractional part.
+        return bound > 0 ? -1 : 1;
+    }
+
+    private static void ValidateFloat(
         double value,
         MicroBundleField field,
         string path,
