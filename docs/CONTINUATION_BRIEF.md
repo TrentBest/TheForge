@@ -388,3 +388,17 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - The audit now links each inspected Experiences candidate to its exact source file at the pinned revision.
 - Documentation commit: `865925834c0f4fd3b777f341a85cc6789baee504`.
 - Exact-head CI run #334 passed Restore, Build, and Test on the preceding continuation commit `b166917f55cce90279dbb5a86f8d5c875c2f67f3`: https://github.com/TrentBest/TheForge/actions/runs/48449564700. The pinned-source documentation update is awaiting its own exact-head run.
+
+
+### Follow-up — exact Int64 schema-bound validation (2026-12-10)
+
+- A code review found that integer field validation converted long values to double before comparing them with MicroBundle numeric bounds. Distinct Int64 values above 2^53 can round to the same double and cause an out-of-range edit to be accepted.
+- Replaced that lossy comparison with an exact integer-to-double-bound comparison using the integral portion of the IEEE-754 bound and explicit fractional handling. NaN or reversed numeric bounds are now rejected as invalid schema defensively; the MicroBundleDomain constructor already rejects reversed bounds and requires numeric bounds as a pair.
+- Added regression coverage for both sides of the 2^53 precision boundary, positive/negative fractional bounds, and NaN schema bounds.
+- Implementation commit: 155535a7bc9242e9e4ddb1bab2392b4e9c6e626c.
+- Initial test fixtures did not honor MicroBundleDomain's requirement that numeric bounds be supplied as a pair; CI run #339 correctly failed those tests after a successful build. The fixtures were corrected without weakening the implementation.
+- Exact-head CI run #340 passed on bd74c1f095bdad84a618c7c2a073748f83a19077: Restore, Build (0 warnings/errors), and all 43 tests passed. Evidence: https://github.com/TrentBest/TheForge/actions/runs/48459218288.
+- Documentation now records the numeric validation guarantee in docs/tooling-provider-first-vertical-slice.md.
+- Current branch comparison after the code/test/doc commits: forge/native-experience-authoring is 212 commits ahead / 5 behind development, status diverged. PR #9 remains open, unmerged, and non-mergeable. PR #14 remains a separate draft design proposal.
+- The Forge workflow still validates Restore/Build/Test only. GitHub repository metadata reports Pages enabled, but no Forge Workshop Pages artifact/deployment has been verified or initiated; StoryBuilder still owns canonical destination identity and placement.
+- No merge, rebase, retarget, release, package publication, branch deletion, Pages deployment, or master change was performed.
