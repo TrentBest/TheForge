@@ -402,3 +402,15 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Current branch comparison after the code/test/doc commits: forge/native-experience-authoring is 212 commits ahead / 5 behind development, status diverged. PR #9 remains open, unmerged, and non-mergeable. PR #14 remains a separate draft design proposal.
 - The Forge workflow still validates Restore/Build/Test only. GitHub repository metadata reports Pages enabled, but no Forge Workshop Pages artifact/deployment has been verified or initiated; StoryBuilder still owns canonical destination identity and placement.
 - No merge, rebase, retarget, release, package publication, branch deletion, Pages deployment, or master change was performed.
+
+
+### Follow-up — Forge Workshop review artifact (2026-12-10)
+
+- Added a four-station static browser candidate at site/index.html: Capability Inspection, Authoring Bench, Artifact Vault, and Assembly Observatory. The schema is an explicit fixture; the Authoring Bench is a browser teaching model; the envelope download is example JSON rather than .NET serializer output; and the FSM_COS → FSM_Execution view is architecture, not live execution. The spatial foundry shell is illustrative.
+- Added docs/PAGES_EXPERIENCE.md, indexed it, and linked the candidate from README. StoryBuilder issue #21 received the technical correction and the first Pages artifact handoff; latest candidate provenance was posted in the same thread.
+- Added scripts/validate_pages.py and .github/workflows/forge-pages-artifact.yml. The workflow validates HTML identity/accessibility/truth labels/local references and uploads a short-lived review artifact only; it has no Pages deployment permission or deploy step.
+- The first artifact run #1 passed at source 716e01beec002a14ba1fd551352f926c3b4e3b19. The page's station evidence links were then pinned to implementation/documentation snapshot e325074f0077e331d9feae1cb06df457bbc6d2fe.
+- Link-pinned Pages artifact run #2 passed at page commit 3d231b89f78adb3fd61fd4cf4622382f49861372: https://github.com/TrentBest/TheForge/actions/runs/48460788227. Artifact forge-workshop-pages-candidate: 6,764 bytes; SHA-256 f10cc97b65a59a56f556ce543c096da61041b9d36250b5cf41e2ec096420ab3f. No deployment occurred.
+- Forge .NET run #351 passed Restore, Build, and Test at page-link commit 3d231b89f78adb3fd61fd4cf4622382f49861372: https://github.com/TrentBest/TheForge/actions/runs/48460788281. The prior continuation-brief update also passed run #341 at 42096404d02a1aaec808bf1925fec0f599d87d29: https://github.com/TrentBest/TheForge/actions/runs/48459466951.
+- The Pages candidate's source links point to the pinned source snapshot; StoryBuilder still owns destination identity, scene canon, visitor route, and placement. No destination ID has been invented or assigned.
+- No merge, rebase, retarget, release, package publication, branch deletion, Pages deployment, or master change was performed.
