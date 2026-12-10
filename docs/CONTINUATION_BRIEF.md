@@ -339,3 +339,12 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - StoryBuilder's latest coordination still leaves destination identity/placement for owner confirmation. Do not invent a canonical destination ID or scene references.
 - PR #9 remains open, unmerged, and non-mergeable; the working branch remains diverged from `development`. Re-check the exact comparison and Actions result after this continuation update.
 - No package publication, merge, rebase, retarget, branch deletion, release, Pages deployment, or `master` change was performed.
+
+
+### Follow-up — composition caveat and exact-head verification (2026-12-10)
+
+- Updated `docs/experience-composition-design.md` so its parameter-ID caveat reflects the newer upstream development API while preserving the published-package/version boundary. Commit: `b51b0f388cbf1131150d13eda296694fe5379c3c`.
+- Updated the active P1 queue above: the next step is to adopt the upstream explicit `ParameterId` contract through a distinct versioned package or explicit source pin, then define durable ID-based overrides and migration semantics. Commit: `73b0c897cd3f490e9b9b084e1d27e54d2c501cf0`.
+- Posted the expanded source/package/consumer findings to [TheForge issue #13](https://github.com/TrentBest/TheForge/issues/13), comment [7571759547](https://github.com/TrentBest/TheForge/issues/13#issuecomment-7571759547).
+- Comparison after these changes: `forge/native-experience-authoring` is 198 commits ahead / 5 behind `development`, status `diverged`. PR #9 remains open and non-mergeable.
+- Exact-head Forge Actions run #326 is currently in progress on `73b0c897cd3f490e9b9b084e1d27e54d2c501cf0`: https://github.com/TrentBest/TheForge/actions/runs/48448994160. Verify before reporting the docs checkpoint green.
