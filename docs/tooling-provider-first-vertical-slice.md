@@ -55,7 +55,7 @@ The current source of TheSingularityWorkshop.MicroBundleDomain confirms:
 
 - MicroBundleDefinition is an editor-time description with a human-readable name, a MicroBundleDescriptor, and recursively inspectable MicroBundleField entries.
 - MicroBundleFieldKind currently defines String, Integer, Float, Boolean, and Object. Object fields can contain child fields; numeric fields can declare inclusive minimum and maximum bounds.
-- Field defaults are exposed as object?; the schema does not currently provide a complete portable value-type, validation, serialization, or edit-application contract. A generic inspector must not assume that a declared default alone defines all validation rules.
+- Field defaults are exposed as object?; the schema does not provide a universal portable value-type, payload encoding, or edit-application contract. A generic inspector must not assume that a declared default alone defines all validation rules.
 - MicroBundleDescriptor exposes identity, version, dependencies, and opaque provider identifiers. The domain preserves provider IDs without assigning them presentation or tooling semantics.
 - IMicroBundle is an executable runtime contract. Forge authoring tools should not require loading or executing an IMicroBundle merely to inspect its MicroBundleDefinition.
 - The domain schema has no host geometry, spatial anchor, rendering, input, lifecycle, permission, or authoring-session contract. Those remain Forge/host concerns unless a separately justified domain-neutral contract is designed.
@@ -73,6 +73,7 @@ The current Experiences repository implementations were reviewed:
 
 - ForgeMicroBundle builds a GUI portal during Load; it does not declare configurable schema fields or consume a configuration payload.
 - ElementMicroBundle exposes an Element definition and accepts the load context, but it does not declare configurable schema fields or consume a configuration payload.
+- CastleSiegeMicroBundle builds a non-playable entry surface; Drone Construction MicroBundles expose typed factories but their shared Load only validates the context; Moniker and MonikerWave expose static content/presentation and empty resolved-configuration exports. None of these inspected candidates reads configuration bytes from the load context.
 
 Neither is a valid production codec pilot in its current form. Do not retrofit arbitrary configuration into the Forge portal simply to satisfy the test.
 
