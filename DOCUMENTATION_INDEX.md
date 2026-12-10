@@ -7,7 +7,8 @@ The README is the front door. Use this index to move from orientation to the spe
 | If you want to... | Start here |
 |---|---|
 | Resume work after a conversation reset; see the ordered implementation queue, boundaries, and current proof requirements | [Forge Continuation Brief](docs/CONTINUATION_BRIEF.md) |
-| Review the current branch inventory, ahead/behind evidence, and owner-only deletion candidates | [Branch Reconciliation](docs/BRANCH_RECONCILIATION.md) |\n| Review the four-station Forge Workshop Pages candidate, evidence links, truth labels, and publication gate | [The Forge Workshop Pages Experience](docs/PAGES_EXPERIENCE.md) |
+| Review the current branch inventory, ahead/behind evidence, and owner-only deletion candidates | [Branch Reconciliation](docs/BRANCH_RECONCILIATION.md) |
+| Review the four-station Forge Workshop Pages candidate, evidence links, truth labels, and publication gate | [The Forge Workshop Pages Experience](docs/PAGES_EXPERIENCE.md) |
 | Understand what The Forge is and what it owns | [README](README.md) |
 | Explore what diegetic (in-world) authoring should mean, and the product and architecture questions it raises | [Diegetic Experience Authoring: Questions and Design Principles](docs/diegetic-experience-authoring.md) |
 | Understand the proposed standalone HTTP-agent package, optional ProtocolAi/GrammarAi integrations, and the living Forge's Hermit/minion/Titan visual language | [HeadlessAi and the Living Forge](docs/headless-ai-and-living-forge.md) |
@@ -17,7 +18,7 @@ The README is the front door. Use this index to move from orientation to the spe
 | Design the MicroBundle claw, inspectable package slot, crank-driven assembly pipeline, honest processing show, and integer-backed artifact mapping | [MicroBundle Assembly Adventure](docs/microbundle-assembly-adventure.md) |
 | Understand how MicroBundles could optionally contribute tools to a relocatable, tethered Forge, and how tooling differs from runtime behavior and configuration schemas | [Forge Tooling Provider Contract: Design Direction](docs/tooling-provider-contract.md) |
 | Understand the smallest testable prototype before committing to a spatial renderer or public provider API | [Tooling Provider: First Vertical Slice](docs/tooling-provider-first-vertical-slice.md) |
-| Understand the current provider-neutral core and proposed nested Experience composition | [Experience Composition: Current State and Design Direction](docs/experience-composition-design.md) |\n| Review the four-station Forge Workshop Pages candidate, evidence links, truth labels, and publication gate | [The Forge Workshop Pages Experience](docs/PAGES_EXPERIENCE.md) |
+| Understand the current provider-neutral core and proposed nested Experience composition | [Experience Composition: Current State and Design Direction](docs/experience-composition-design.md) |
 | Separate current Forge implementation from the intended architecture and future work | [Forge Architecture](docs/ARCHITECTURE.md) |
 | Understand the Workshop's shared documentation conventions | [Documentation Standard](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/DOCUMENTATION_STANDARD.md) |
 | Understand the Forge-to-FSM_COS boundary | [README architecture overview](README.md) and the composition design note |
