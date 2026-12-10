@@ -126,7 +126,7 @@ public sealed class ForgeExperienceArtifactSerializerTests
     {
         var experience = new ForgeExperience(7107, "Duplicate property check");
         var json = Encoding.UTF8.GetString(ForgeExperienceArtifactSerializer.Serialize(experience))
-            .Replace("\\"schemaVersion\\":1,", "\\"schemaVersion\\":1,\\"schemaVersion\\":1,", StringComparison.Ordinal);
+            .Replace("\"schemaVersion\":1,", "\"schemaVersion\":1,\"schemaVersion\":1,", StringComparison.Ordinal);
 
         Assert.Throws<JsonException>(() =>
             ForgeExperienceArtifactSerializer.Deserialize(Encoding.UTF8.GetBytes(json)));
