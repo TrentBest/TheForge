@@ -377,3 +377,14 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Test commit: `ebbdff73edcf60bea2ace31dc9ea7368650c16db`.
 - Exact-head Forge Actions run #333 passed Restore, Build, and Test: https://github.com/TrentBest/TheForge/actions/runs/48449441925.
 - The parser now has regression coverage for duplicate root properties and duplicate nested MicroBundle properties. The version-1 artifact remains a flat Experience envelope; this hardening does not add typed-value persistence or a production configuration codec.
+
+
+### Follow-up — pin cross-repository audit evidence (2026-12-10)
+
+- Pinned the MicroBundle configuration audit to exact source revisions rather than moving branch URLs:
+  - MicroBundleDomain: `45a355251591ad2c679cbaa019e3ad5e322f7409`
+  - Experiences: `6b78ff7f5f40f304b01a2ab9f0789f4d9450a595`
+  - Forge dependency declaration: `c357c9ead93a91ca7a3599e0b14168ec13f0f28f`
+- The audit now links each inspected Experiences candidate to its exact source file at the pinned revision.
+- Documentation commit: `865925834c0f4fd3b777f341a85cc6789baee504`.
+- Exact-head CI run #334 passed Restore, Build, and Test on the preceding continuation commit `b166917f55cce90279dbb5a86f8d5c875c2f67f3`: https://github.com/TrentBest/TheForge/actions/runs/48449564700. The pinned-source documentation update is awaiting its own exact-head run.
