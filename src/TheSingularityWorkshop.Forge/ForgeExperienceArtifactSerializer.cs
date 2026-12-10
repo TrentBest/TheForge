@@ -65,6 +65,8 @@ public static class ForgeExperienceArtifactSerializer
         if (utf8Json.IsEmpty)
             throw new ArgumentException("Artifact content cannot be empty.", nameof(utf8Json));
 
+        RejectDuplicateProperties(utf8Json.Span);
+
         var document = JsonSerializer.Deserialize<ArtifactDocument>(utf8Json.Span, SerializerOptions)
             ?? throw new JsonException("The Experience artifact document cannot be null.");
 
@@ -106,6 +108,36 @@ public static class ForgeExperienceArtifactSerializer
         }
 
         return experience;
+    }
+
+    private static void RejectDuplicateProperties(ReadOnlySpan<byte> utf8Json)
+    {
+        var reader = new Utf8JsonReader(utf8Json);
+        var propertyNamesByObject = new Stack<HashSet<string>>();
+
+        while (reader.Read())
+        {
+            switch (reader.TokenType)
+            {
+                case JsonTokenType.StartObject:
+                    propertyNamesByObject.Push(new HashSet<string>(StringComparer.Ordinal));
+                    break;
+
+                case JsonTokenType.EndObject:
+                    propertyNamesByObject.Pop();
+                    break;
+
+                case JsonTokenType.PropertyName:
+                    var propertyName = reader.GetString()!;
+                    if (propertyNamesByObject.Count == 0 ||
+                        !propertyNamesByObject.Peek().Add(propertyName))
+                    {
+                        throw new JsonException(
+                            $"Duplicate JSON property '{propertyName}' is not allowed in an Experience artifact.");
+                    }
+                    break;
+            }
+        }
     }
 
     /// <summary>
