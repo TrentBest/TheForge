@@ -43,6 +43,7 @@ The current core provides these distinct pieces:
 - Nested edits use a sequence of field-name path segments, not a dotted path string. This keeps a field whose literal name contains a dot unambiguous.
 - Nested set operations rebuild and validate the containing object before mutation. Nested clear operations remove the selected value and prune empty parent objects; absent paths are no-ops.
 - Accepted changes advance the draft revision; rejected or no-op operations do not.
+- Integer values are compared to numeric schema bounds without first converting the Int64 value to double. This preserves exact comparisons above the IEEE-754 integer precision boundary (2^53); NaN or reversed numeric bounds are reported as invalid schema rather than silently disabling validation.
 - ForgeExperienceArtifactSerializer reads and writes the versioned portable flat Experience JSON artifact. It preserves MicroBundle identity/version/dependency/provider metadata and opaque configuration bytes.
 - The artifact serializer does **not** persist the draft's typed editor-value dictionary. Durable project/draft persistence is future work.
 - IForgeMicroBundleConfigurationCodec is an exact MicroBundle ID/version extension seam. The codec owns the payload format and the meaning of combining typed edits with existing opaque bytes. The current round-trip test uses a local fixture codec, not a production consumer.
