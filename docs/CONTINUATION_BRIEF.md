@@ -369,3 +369,11 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - GitHub repository metadata currently reports `has_pages: true`; this supersedes earlier "Pages disabled" notes, but no deployment of the intended Workshop artifact has been verified or initiated. The authoring branch's workflow remains build/test only.
 - The latest observed comparison before this continuation update was 203 commits ahead / 5 behind `development`, status `diverged`; re-check after this commit. PR #9 remains open and non-mergeable.
 - No merge, rebase, retarget, release, package publication, branch deletion, Pages deployment, or `master` change was performed.
+
+
+### Follow-up — nested duplicate-property regression (2026-12-10)
+
+- Added a second regression test proving duplicate property rejection also applies inside nested MicroBundle artifact objects, not only the root document.
+- Test commit: `ebbdff73edcf60bea2ace31dc9ea7368650c16db`.
+- Exact-head Forge Actions run #333 passed Restore, Build, and Test: https://github.com/TrentBest/TheForge/actions/runs/48449441925.
+- The parser now has regression coverage for duplicate root properties and duplicate nested MicroBundle properties. The version-1 artifact remains a flat Experience envelope; this hardening does not add typed-value persistence or a production configuration codec.
