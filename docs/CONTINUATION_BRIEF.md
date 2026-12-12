@@ -442,3 +442,11 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Updated [MicroBundle Configuration Contract Audit](microbundle-configuration-contract-audit.md) and [Forge-Owned Configuration Boundary](forge-owned-configuration-boundary.md) with the refreshed distinction.
 - Latest observed PR #9 head: [`24ef570`](https://github.com/TrentBest/TheForge/commit/24ef570225c54592a4ba558f8edd6951fd9faa96). It remains open and non-mergeable against `development`. No exact-head .NET 10 workflow run or commit status is visible yet; local container has no .NET SDK, so the migration remains unverified. Do not treat prior .NET 8 run #357 as validation of this head.
 - No merge, rebase, retarget, release, package publication, branch deletion, Pages deployment, FSM_COS edit, or `master` change was performed.
+
+
+### Follow-up — .NET 10 and Pages candidate validation (2026-12-12)
+
+- Exact-head Forge run [#363](https://github.com/TrentBest/TheForge/actions/runs/49016095230) passed SDK setup, Restore, Build, and Test at `4ad4e53583bbaa8c74ec6b8c5e336bdbae8781c1`, which includes the .NET 10 project and workflow changes. This closes the initial .NET 10 validation gate; it is not being inferred from the earlier .NET 8 run #357.
+- Pages artifact run [#7](https://github.com/TrentBest/TheForge/actions/runs/49016095224) passed at the same source commit. Artifact `forge-workshop-pages-candidate`: 6,762 bytes; SHA-256 `58ff8f2940a0376d5ef78e6e66b0d036003232a0d8258422adad186f69bc0417`. This is a review artifact only, not a public deployment.
+- The Pages brief was updated to record those exact results. Current PR head has since advanced through documentation-only dependency-audit updates; exact-head Forge run [#366](https://github.com/TrentBest/TheForge/actions/runs/49016214676) is in progress and must be checked before calling the newest documentation head green.
+- StoryBuilder issue #21 received the .NET 10/dependency gate update and remains the owner of canonical destination identity, scene/beat, route, pacing, and map placement. No canon was self-assigned.
