@@ -47,7 +47,7 @@ Do not blur authored source, runtime configuration payload, runtime manifest, re
 - Active working branch: `forge/native-experience-authoring`
 - Last observed branch head before this continuation-brief update: `07bb19e50b219290be4221cc191022b3ec543b17`; re-check live head and Actions before resuming.
 - Existing pull request: [#9 — feat: establish Forge as provider-neutral Experience authoring](https://github.com/TrentBest/TheForge/pull/9) (verify current status and head before acting)
-- Current core targets .NET 8 and contains an Experience model, revisioned in-memory draft, read-only MicroBundle schema inspection, immutable typed field values, schema-value validation, and a minimal external-submission wrapper. Typed values/validation are integrated into revision-safe draft edits; runtime payload encoding remains unavailable without a compatible codec.
+- Current core targets .NET 10 and contains an Experience model, revisioned in-memory draft, read-only MicroBundle schema inspection, immutable typed field values, schema-value validation, and a minimal external-submission wrapper. Typed values/validation are integrated into revision-safe draft edits; runtime payload encoding remains unavailable without a compatible codec.
 - The Forge core currently has direct package references to FSM_COS `0.1.0-alpha.3` and MicroBundleDomain `1.0.1`. Unused GUI.Core and FSM_Serialization references were removed from the core project because no current source uses them; add them back only when a tested capability requires their APIs. Do not target an unpublished API/package.
 - At the time this brief was created, the branch was focused on a provider-neutral authoring core; do not assume a browser/desktop Forge UI is already connected to it.
 - The repository includes a legacy Unity project. Preserve useful design history, but do not treat Unity as the new runtime foundation or let legacy files obscure the provider-neutral path.
@@ -63,7 +63,7 @@ Keep statuses honest: **Implemented** requires code and relevant tests; **Partia
 - [ ] Make the README, documentation index, architecture note, composition design, configuration boundary, and vertical-slice documents agree on current contracts and status.
 - [x] Add this continuation brief and link it from the documentation index.
 - [ ] Record decisions and unresolved questions rather than silently inventing behavior.
-- [x] Confirm `.github/workflows/forge.yml` runs restore/build/test for the .NET 8 test project and has no package-publish job. Exact-commit CI passed for the documentation commits (PR run [37985504308](https://github.com/TrentBest/TheForge/actions/runs/37985504308), commit `0121b20aded4e83eafa1124f0803bd0f89179a31`).
+- [x] Confirm `.github/workflows/forge.yml` runs restore/build/test for the .NET 10 test project and has no package-publish job. Exact-commit CI passed for the documentation commits (PR run [37985504308](https://github.com/TrentBest/TheForge/actions/runs/37985504308), commit `0121b20aded4e83eafa1124f0803bd0f89179a31`).
 
 ### P1 — Complete a useful, testable authoring core
 - [ ] Adopt MicroBundleDomain's upstream explicit `ParameterId` contract through a distinct versioned package or an explicit source pin; Forge currently consumes the published 1.0.1 package and must not assume the newer development-source API is present. Then migrate durable authored overrides to stable IDs and define rename/removal/version-migration semantics; keep display-name paths for diagnostics only.
@@ -423,3 +423,12 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Latest observed branch comparison before this record: 225 commits ahead / 5 behind development, status diverged. PR #9 remains open, unmerged, and non-mergeable. PR #14 remains a separate draft.
 - The static candidate is now build-validated and source-linked, but not a public deployment. StoryBuilder has the artifact handoff and retains canonical destination authority. The production codec and broader Forge-time preparation acceptance criteria remain unfulfilled.
 - No merge, rebase, retarget, release, package publication, branch deletion, Pages deployment, or master change was performed.
+
+
+### Follow-up — .NET 10 alignment and exact-head verification (2026-12-12)
+
+- The provider-neutral Forge library and its test project now target `net10.0`; the Forge build/test workflow installs the .NET 10 SDK (`10.0.x`). This follows the Workshop's current .NET 10 direction and removes the previous .NET 8 mismatch between the active engineering standard and this repo's CI.
+- Project updates: [library project](../src/TheSingularityWorkshop.Forge/TheSingularityWorkshop.Forge.csproj), [test project](../tests/TheSingularityWorkshop.Forge.Tests/TheSingularityWorkshop.Forge.Tests.csproj), and [Forge workflow](../.github/workflows/forge.yml).
+- The previous .NET 8 exact-head checks remain historical evidence only. The .NET 10 change requires a fresh restore/build/test run at the new exact commit before it is called validated.
+- Before these changes, the latest verified source/test commit was `2aac5f852cf2390e0bc8fba6fbf1e9a6af1e312d`; Pages artifact run [#6](https://github.com/TrentBest/TheForge/actions/runs/48947063409) validated the review-only static candidate (6,762 bytes; SHA-256 `54a9909d1f446f77dab5830bcec851d195e77ed369e2de897ba50da4318fac15`). The prior exact-head Forge build/test run [#357](https://github.com/TrentBest/TheForge/actions/runs/48947063426) passed under .NET 8; it does not validate this target-framework migration.
+- PR [#9](https://github.com/TrentBest/TheForge/pull/9) remains open and non-mergeable against `development`; its latest observed head before the .NET 10 changes was `2aac5f852cf2390e0bc8fba6fbf1e9a6af1e312d`. No rebase, retarget, merge, release, package publication, branch deletion, or Pages deployment was performed.
