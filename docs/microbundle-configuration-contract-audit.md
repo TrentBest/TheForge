@@ -17,17 +17,17 @@ This is useful progress on schema identity, but it is not a configuration wire f
 
 ## Audited source revisions
 
-- MicroBundleDomain `development` snapshot: [`45a355251591ad2c679cbaa019e3ad5e322f7409`](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/commit/45a355251591ad2c679cbaa019e3ad5e322f7409).
+- MicroBundleDomain `development` snapshot: [`18029ff6ed4123ad0641b32e9a394b60f451bdc5`](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/commit/18029ff6ed4123ad0641b32e9a394b60f451bdc5).
 - Experiences `development` snapshot: [`6b78ff7f5f40f304b01a2ab9f0789f4d9450a595`](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/commit/6b78ff7f5f40f304b01a2ab9f0789f4d9450a595).
 - TheForge dependency declaration: [`TheSingularityWorkshop.Forge.csproj` at commit `c357c9e`](https://github.com/TrentBest/TheForge/blob/c357c9ead93a91ca7a3599e0b14168ec13f0f28f/src/TheSingularityWorkshop.Forge/TheSingularityWorkshop.Forge.csproj).
 
 ## Source evidence
 
 - Forge dependency: [TheForge project file](../src/TheSingularityWorkshop.Forge/TheSingularityWorkshop.Forge.csproj) pins `TheSingularityWorkshop.MicroBundleDomain` `1.0.1`.
-- Upstream schema: [MicroBundleDefinition.cs](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/blob/45a355251591ad2c679cbaa019e3ad5e322f7409/MicroBundleDefinition.cs) declares optional `ParameterId`, stable-ID completeness, and global uniqueness checks.
-- Upstream builder: [MicroBundleFieldBuilder.cs](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/blob/45a355251591ad2c679cbaa019e3ad5e322f7409/MicroBundleFieldBuilder.cs) requires an explicit `WithId` assignment; it does not infer identity from presentation.
-- Runtime input boundary: [IMicroBundleLoadContext.cs](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/blob/45a355251591ad2c679cbaa019e3ad5e322f7409/IMicroBundleLoadContext.cs) exposes `TryGetConfiguration(bundleId, out ReadOnlyMemory<byte>)`.
-- Resolved-output boundary: [IMicroBundleResolvedConfiguration.cs](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/blob/45a355251591ad2c679cbaa019e3ad5e322f7409/IMicroBundleResolvedConfiguration.cs) requires deterministic bytes that reproduce effective configuration when supplied to a later load, including defaults and arbitration-derived decisions.
+- Upstream schema: [MicroBundleDefinition.cs](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/blob/18029ff6ed4123ad0641b32e9a394b60f451bdc5/MicroBundleDefinition.cs) declares optional `ParameterId`, stable-ID completeness, and global uniqueness checks.
+- Upstream builder: [MicroBundleFieldBuilder.cs](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/blob/18029ff6ed4123ad0641b32e9a394b60f451bdc5/MicroBundleFieldBuilder.cs) requires an explicit `WithId` assignment; it does not infer identity from presentation.
+- Runtime input boundary: [IMicroBundleLoadContext.cs](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/blob/18029ff6ed4123ad0641b32e9a394b60f451bdc5/IMicroBundleLoadContext.cs) exposes `TryGetConfiguration(bundleId, out ReadOnlyMemory<byte>)`.
+- Resolved-output boundary: [IMicroBundleResolvedConfiguration.cs](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/blob/18029ff6ed4123ad0641b32e9a394b60f451bdc5/IMicroBundleResolvedConfiguration.cs) requires deterministic bytes that reproduce effective configuration when supplied to a later load, including defaults and arbitration-derived decisions.
 - Published package listing: [The Singularity Workshop on NuGet](https://www.nuget.org/profiles/TheSingularityWorkshop) reports MicroBundleDomain `1.0.1` as latest, last updated 2026-10-03.
 
 The load-context interface deliberately leaves byte interpretation to the MicroBundle. The resolved-configuration interface constrains determinism and round-trip meaning, but neither interface defines a universal encoding. The actual consumer must own its schema-to-payload mapping.
@@ -65,3 +65,12 @@ These are real MicroBundles, but the inspected implementations do not establish 
 - [ ] Prove the complete path: author typed override → encode → pass bytes through the load context → real consumer decodes and uses the value → deterministic resolved export/reload where supported.
 
 Until all those steps pass, the production codec gate remains open.
+
+
+## Current dependency re-check — 2026-12-12
+
+The upstream `development` source was rechecked after the original audit. Its current project targets `.NET 10` and still declares package version `1.0.1`; `MicroBundleDefinition` exposes `HasStableParameterIds`, `MicroBundleField` carries optional `ParameterId`, and `MicroBundleFieldBuilder.WithId(...)` assigns an explicit author-owned ID. The definition validates uniqueness across the full nested schema. The source does not derive IDs from field names or paths.
+
+The published NuGet profile was also rechecked: `TheSingularityWorkshop.MicroBundleDomain` remains at published version `1.0.1`, and the gallery reports that package targets `.NET 8.0`. This is still not the same thing as the newer `.NET 10` development source. Forge must not compile against `ParameterId` while referencing the published 1.0.1 binary, nor assume a package with a newer API has been released merely because the source project retains the same version string.
+
+The current `Experiences/development` README and a repository code search did not surface a `TryGetConfiguration` consumer. This does not replace a complete source audit, but it provides no new production consumer candidate and does not unblock a codec. The acceptance gate remains: an owner-defined parameter/schema contract, a real MicroBundle that consumes configuration bytes, and a passing consumer-owned acceptance test. No wire format is inferred.
