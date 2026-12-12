@@ -238,7 +238,7 @@ The architecture above describes both the direction of the project and capabilit
 
 ### Present in the current core
 
-- A .NET 8 ForgeExperience editor-side model with an identity, name, ontology coordinates, and a flat collection of MicroBundles.
+- A .NET 10 ForgeExperience editor-side model with an identity, name, ontology coordinates, and a flat collection of MicroBundles.
 - MicroBundle descriptors and opaque configuration bytes.
 - A strict, versioned v1 portable Experience JSON artifact serializer with read/write round-trip coverage for the flat Experience model. The envelope carries ordered MicroBundle identity/version/dependency/provider metadata and opaque configuration bytes; it does not persist the draft's typed editor-value dictionary.
 - A revisioned in-memory ForgeExperienceDraft for Experience metadata, composition, opaque payloads, and schema-validated typed field edits, including nested object paths.
