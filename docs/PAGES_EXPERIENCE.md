@@ -66,3 +66,11 @@ This branch may build and validate a review artifact. It must not deploy. A publ
 - Refreshed every station source/test link in `site/index.html` to the verified PR head `c5bc7b3195f524b43a09a3adf190bd44b472db8b`.
 - Updated the authoring validation link to exact-head Forge run [#354](https://github.com/TrentBest/TheForge/actions/runs/48461174297), which passed Restore, Release Build, and Tests.
 - The earlier Pages artifact run #3 validates the previous site candidate. The refreshed candidate passed [Pages artifact run #5](https://github.com/TrentBest/TheForge/actions/runs/48947002891) at source commit `ddfe86a037f69d93faaf2c6c65fdb393c87ff6e8`; the uploaded artifact is 6,762 bytes with SHA-256 `c6e22fbce8944584124290dec4052a42110d1ad8b886583cc901b59c51f55962`. The same source commit passed [Forge build/test run #356](https://github.com/TrentBest/TheForge/actions/runs/48947002909): Restore, Build, and Test succeeded. These are validation/artifact results only; no deployment is authorized or configured here.
+
+
+## Framework alignment checkpoint — 2026-12-12
+
+- The authoring library and test project now target `.NET 10` (`net10.0`), and the Forge build/test workflow installs SDK `10.0.x`. The framework change is recorded in commit [`4a2a4de`](https://github.com/TrentBest/TheForge/commit/4a2a4de2acaaaa0c98da5e7571c3b91b3d89f9cd); architecture wording was aligned in [`fac0257`](https://github.com/TrentBest/TheForge/commit/fac0257c814ce9d93af840c098affec811fa29bd).
+- Exact-head .NET 10 Restore/Build/Test validation has **not yet been observed**. Prior run #357 validated the previous .NET 8 target and is not evidence for this migration. Keep the candidate's claims scoped to the source/test snapshot linked above until a .NET 10 run passes.
+- The latest previously validated static review artifact remains [Pages artifact run #6](https://github.com/TrentBest/TheForge/actions/runs/48947063409), at source `2aac5f852cf2390e0bc8fba6fbf1e9a6af1e312d` (6,762 bytes; SHA-256 `54a9909d1f446f77dab5830bcec851d195e77ed369e2de897ba50da4318fac15`). It predates the .NET 10 framework/docs changes and does not validate those changes.
+- This remains a review candidate only. No Pages deployment, merge, rebase, retarget, package publication, branch deletion, or `master` change was performed.
