@@ -450,3 +450,11 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Pages artifact run [#7](https://github.com/TrentBest/TheForge/actions/runs/49016095224) passed at the same source commit. Artifact `forge-workshop-pages-candidate`: 6,762 bytes; SHA-256 `58ff8f2940a0376d5ef78e6e66b0d036003232a0d8258422adad186f69bc0417`. This is a review artifact only, not a public deployment.
 - The Pages brief was updated to record those exact results. Current PR head has since advanced through documentation-only dependency-audit updates; exact-head Forge run [#366](https://github.com/TrentBest/TheForge/actions/runs/49016214676) is in progress and must be checked before calling the newest documentation head green.
 - StoryBuilder issue #21 received the .NET 10/dependency gate update and remains the owner of canonical destination identity, scene/beat, route, pacing, and map placement. No canon was self-assigned.
+
+
+### Final validation refresh — 2026-12-12
+
+- [Forge run #367](https://github.com/TrentBest/TheForge/actions/runs/49016258132) passed Restore, Build, and Test at `6f97f5997a20fa834914e90f497ba7138c62bfa4`.
+- [Pages artifact run #9](https://github.com/TrentBest/TheForge/actions/runs/49016303297) passed the static validation/package job at current review candidate commit `2b0abd4b659befa6dfdc1f1e9b8a685706725f8e`. Artifact `forge-workshop-pages-candidate`: 6,762 bytes; SHA-256 `0489884e0358c5e043e33b4bfe687ed89c0370a6f7f660f4b0aee13c7cbb7176`. It is not deployed.
+- Exact-head Forge run [#369](https://github.com/TrentBest/TheForge/actions/runs/49016303289) is still in progress on `2b0abd4b659befa6dfdc1f1e9b8a685706725f8e`; Restore was in progress at last check. Run #366 already passed at the preceding docs head and run #363 already passed the .NET 10 migration itself.
+- The source branch remains PR #9, open and non-mergeable against `development`. No rebase, retarget, merge, package publication, branch deletion, Pages deployment, or `master` change was performed.
