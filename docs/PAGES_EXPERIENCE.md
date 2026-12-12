@@ -34,7 +34,7 @@ The visitor is invited into an authoring institution rather than a conventional 
 - [Portable artifact serializer](../src/TheSingularityWorkshop.Forge/ForgeExperienceArtifactSerializer.cs)
 - [Artifact serializer tests](../tests/TheSingularityWorkshop.Forge.Tests/ForgeExperienceArtifactSerializerTests.cs)
 - [MicroBundle configuration contract audit](microbundle-configuration-contract-audit.md)
-- [Latest exact-head authoring validation](https://github.com/TrentBest/TheForge/actions/runs/48459218288)
+- [Latest exact-head authoring validation](https://github.com/TrentBest/TheForge/actions/runs/48461174297)
 
 ## Host and accessibility notes
 
@@ -55,7 +55,14 @@ This branch may build and validate a review artifact. It must not deploy. A publ
 
 ## Exact candidate provenance
 
-- Station source/test links are pinned to the verified code/documentation snapshot `e325074f0077e331d9feae1cb06df457bbc6d2fe`; later commits changed the page's evidence links and supporting coordination/docs, not the referenced implementation snapshot.
+- Station source/test links are now pinned to the verified PR head `c5bc7b3195f524b43a09a3adf190bd44b472db8b`, and the authoring evidence points to exact-head build/test run #354. The source links no longer stop at the earlier `e325074` snapshot.
 - The link-pinned static candidate passed [Forge Workshop Pages Artifact run #2](https://github.com/TrentBest/TheForge/actions/runs/48460788227) at page commit `3d231b89f78adb3fd61fd4cf4622382f49861372`.
 - Uploaded artifact: `forge-workshop-pages-candidate`, 6,764 bytes, SHA-256 `f10cc97b65a59a56f556ce543c096da61041b9d36250b5cf41e2ec096420ab3f`.
 - The artifact workflow validates and uploads only. It does not deploy to GitHub Pages or call CiAi.
+
+
+## Evidence refresh — 2026-12-12
+
+- Refreshed every station source/test link in `site/index.html` to the verified PR head `c5bc7b3195f524b43a09a3adf190bd44b472db8b`.
+- Updated the authoring validation link to exact-head Forge run [#354](https://github.com/TrentBest/TheForge/actions/runs/48461174297), which passed Restore, Release Build, and Tests.
+- The earlier Pages artifact run #3 validates the previous site candidate, not this provenance refresh. The artifact-only workflow is expected to validate and package the refreshed candidate on this commit; no deployment is authorized or configured here.
