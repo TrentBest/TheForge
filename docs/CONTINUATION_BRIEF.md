@@ -458,3 +458,10 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - [Pages artifact run #9](https://github.com/TrentBest/TheForge/actions/runs/49016303297) passed the static validation/package job at current review candidate commit `2b0abd4b659befa6dfdc1f1e9b8a685706725f8e`. Artifact `forge-workshop-pages-candidate`: 6,762 bytes; SHA-256 `0489884e0358c5e043e33b4bfe687ed89c0370a6f7f660f4b0aee13c7cbb7176`. It is not deployed.
 - Exact-head Forge run [#369](https://github.com/TrentBest/TheForge/actions/runs/49016303289) is still in progress on `2b0abd4b659befa6dfdc1f1e9b8a685706725f8e`; Restore was in progress at last check. Run #366 already passed at the preceding docs head and run #363 already passed the .NET 10 migration itself.
 - The source branch remains PR #9, open and non-mergeable against `development`. No rebase, retarget, merge, package publication, branch deletion, Pages deployment, or `master` change was performed.
+
+### Exact-head validation refresh — 2026-12-12
+
+- The previously pending exact-head .NET 10 run [#370](https://github.com/TrentBest/TheForge/actions/runs/49016349155) completed successfully on `f3b90c82914cb4d2d869324c4108714481abec7c`: SDK setup, Restore, Build, and Test all passed.
+- This supersedes the earlier in-progress note for run #370. The Pages artifact run #9 remains valid for its own source commit `2b0abd4b659befa6dfdc1f1e9b8a685706725f8e`; it is not an exact-head Pages package for `f3b90c8` and is not a public deployment.
+- PR [#9](https://github.com/TrentBest/TheForge/pull/9) remains open, unmerged, and non-mergeable against `development`. Its description has been aligned to the .NET 10 implementation and current limitations.
+- No merge, rebase, retarget, release, package publication, branch deletion, Pages deployment, FSM_COS edit, or `master` change was performed.
