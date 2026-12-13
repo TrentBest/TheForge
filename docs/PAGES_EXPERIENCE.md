@@ -34,7 +34,7 @@ The visitor is invited into an authoring institution rather than a conventional 
 - [Portable artifact serializer](../src/TheSingularityWorkshop.Forge/ForgeExperienceArtifactSerializer.cs)
 - [Artifact serializer tests](../tests/TheSingularityWorkshop.Forge.Tests/ForgeExperienceArtifactSerializerTests.cs)
 - [MicroBundle configuration contract audit](microbundle-configuration-contract-audit.md)
-- [Latest exact-head authoring validation](https://github.com/TrentBest/TheForge/actions/runs/48461174297)
+- [Latest exact-head authoring validation](https://github.com/TrentBest/TheForge/actions/runs/49016349155)
 
 ## Host and accessibility notes
 
@@ -77,3 +77,12 @@ This branch may build and validate a review artifact. It must not deploy. A publ
 
 - The follow-up Pages brief/evidence refresh passed [Pages artifact run #8](https://github.com/TrentBest/TheForge/actions/runs/49016258111) at documentation commit `6f97f5997a20fa834914e90f497ba7138c62bfa4`. The artifact remains 6,762 bytes; SHA-256 `474928bd7b2a27e44f8f73257f2ab11d925e8e7989d3e7a81ddb36a02a99fa97`. The static candidate is unchanged in behavior; this run verifies the refreshed evidence brief and packages the review candidate again.
 - Exact-head Forge run [#366](https://github.com/TrentBest/TheForge/actions/runs/49016214676) passed Restore, Build, and Test at `36fd30810944a7581a0c6df023bb81862cdff82c`, including the refreshed MicroBundle contract audit and continuation record. Run #367 is separately validating the subsequent Pages-brief documentation update.
+
+
+## Current candidate refresh — 2026-12-12
+
+- Refreshed the four station source/test links in `site/index.html` to the current PR head `6d52566039ab159f9e84ca834ae163b217fb6acf`. This is a documentation-only head after the exact-head source/test validation below; implementation files are unchanged from that validated source snapshot.
+- Exact-head .NET 10 authoring validation [Forge run #370](https://github.com/TrentBest/TheForge/actions/runs/49016349155) passed Restore, Build, and Test at `f3b90c82914cb4d2d869324c4108714481abec7c`.
+- The refreshed static candidate is being revalidated by the artifact-only Pages workflow after this source-link update. Its result and artifact digest will be recorded only after the workflow completes.
+- StoryBuilder issue [#21](https://github.com/TrentBest/StoryBuilder/issues/21) received the exact-head validation and destination/route ownership update. The canonical Forge Workshop destination ID, visitor route, scenes/beats, pacing, and map placement remain StoryBuilder decisions.
+- No public deployment, merge, release, package publication, or master update is authorized or performed.
