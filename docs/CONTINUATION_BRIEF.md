@@ -484,3 +484,11 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Implementation commit: `f0ebdcfe9be9ca636d9cef644fd4a2ad50477a99`; corrected/expanded test-suite commit: `181429c8c476009b9808b17ae5f490f5d747c865`.
 - The test commit's exact-head .NET 10 workflow is queued as [run #382](https://github.com/TrentBest/TheForge/actions/runs/49210893024); verify before marking this hardening green.
 - The Pages Artifact Vault links now pin the serializer source and test file to these exact commits. A fresh artifact-only package is pending after the source-link refresh; it remains non-deploying.
+
+
+### Follow-up — Forge-owned draft-document v1 (2026-12-13)
+
+- Added `ForgeExperienceDraftSerializer`, a strict versioned document separate from portable Experience artifact v1. It preserves the original baseline artifact, current opaque Experience state, monotonic revision, and typed editor values grouped by MicroBundle ID/field name; each typed value uses its standalone versioned value document.
+- Added internal detached snapshot/restore seams on `ForgeExperienceDraft`. Round-trip tests cover modified drafts, clean drafts, reverted drafts with a non-zero revision, opaque configuration bytes, nested typed values, duplicate field entries, unsupported versions, unknown/duplicate members, and references to absent MicroBundles.
+- The format is deliberately a serializer, not a storage subsystem. Atomic file writes/locking, provenance/history, stable parameter IDs, schema migration, and schema revalidation on reload remain open. The schema is not embedded; callers must reacquire the exact MicroBundle ID/version schema and revalidate restored typed values before accepting them for further authoring or compilation.
+- Implementation commits: snapshot/restore `bdf14bb751bef556baf7b4a8a16b5045bc6bbd91`; serializer `cae3c3d2aaf20d1927f9bcec87afa3f8c324334b`; tests `4825224f880c34dca6957ff009917127c47ef3f5`. Exact-head .NET 10 validation [#392](https://github.com/TrentBest/TheForge/actions/runs/49211412819) is queued; verify before marking the increment green.
