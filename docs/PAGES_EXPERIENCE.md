@@ -94,3 +94,11 @@ This branch may build and validate a review artifact. It must not deploy. A publ
 - The station's source/test links are pinned to code/test commit [`bee5651`](https://github.com/TrentBest/TheForge/commit/bee565146032126d69eb5388e73b92e55677dce0), which adds `ForgeFieldValueSerializer` and its regression suite.
 - Exact-head .NET 10 validation passed on that code/test commit in [Forge run #375](https://github.com/TrentBest/TheForge/actions/runs/49210428680). The subsequent documentation head [`f711083`](https://github.com/TrentBest/TheForge/commit/f711083689fc433cd8496ab03f8198d0e9f86352) also passed Restore/Build/Test in [Forge run #377](https://github.com/TrentBest/TheForge/actions/runs/49210497253).
 - The updated site is being packaged through the artifact-only Pages workflow. The new artifact digest will be recorded after completion. No deployment is performed by that workflow.
+
+
+### Follow-up — strict Unicode round-trip guard and source-link pin (2026-12-13)
+
+- A final serializer review identified a potential lossy edge case: .NET strings can contain unpaired UTF-16 surrogates, which JSON encoding may replace rather than preserve. The serializer now rejects ill-formed UTF-16 explicitly instead of silently changing author data.
+- The regression test suite covers that rejection. Implementation is pinned at [`f0ebdcf`](https://github.com/TrentBest/TheForge/commit/f0ebdcfe9be9ca636d9cef644fd4a2ad50477a99); tests are pinned at [`181429c`](https://github.com/TrentBest/TheForge/commit/181429c8c476009b9808b17ae5f490f5d747c865).
+- The Artifact Vault source/test links have been updated to those exact commits. Exact-head .NET 10 validation for test commit `181429c` is queued as [Forge run #382](https://github.com/TrentBest/TheForge/actions/runs/49210893024); do not claim this additional hardening green until it completes.
+- The preceding typed-value serializer test checkpoint passed [Forge run #375](https://github.com/TrentBest/TheForge/actions/runs/49210428680), and documentation head `f711083` passed [run #377](https://github.com/TrentBest/TheForge/actions/runs/49210497253). The latest Pages source-link refresh is being packaged separately; its artifact digest will be recorded after validation completes.
