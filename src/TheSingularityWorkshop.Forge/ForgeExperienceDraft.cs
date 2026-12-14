@@ -378,6 +378,108 @@ public sealed class ForgeExperienceDraft
         return experience;
     }
 
+    /// <summary>
+    /// Returns the original Experience baseline, excluding editor-only typed overrides.
+    /// Used by the Forge-owned draft persistence envelope.
+    /// </summary>
+    internal ForgeExperience GetBaselineExperienceSnapshot()
+    {
+        var experience = new ForgeExperience(_id, _baseline._name, _baseline._ontology);
+        foreach (var bundle in _baseline._bundles)
+        {
+            experience.AddMicroBundle(
+                bundle.Descriptor.Id,
+                bundle.Descriptor.Version,
+                bundle.Descriptor.Dependencies,
+                bundle.Descriptor.Providers,
+                bundle.Configuration);
+        }
+
+        return experience;
+    }
+
+    /// <summary>
+    /// Returns current authored content with opaque configuration bytes unchanged.
+    /// Typed editor overrides are persisted separately from runtime payload bytes.
+    /// </summary>
+    internal ForgeExperience GetOpaqueExperienceSnapshot()
+    {
+        var experience = new ForgeExperience(_id, _name, _ontology);
+        foreach (var bundle in _bundles)
+        {
+            experience.AddMicroBundle(
+                bundle.Descriptor.Id,
+                bundle.Descriptor.Version,
+                bundle.Descriptor.Dependencies,
+                bundle.Descriptor.Providers,
+                bundle.Configuration);
+        }
+
+        return experience;
+    }
+
+    internal IReadOnlyDictionary<ulong, IReadOnlyDictionary<string, ForgeFieldValue>>
+        GetAllFieldValuesSnapshot()
+    {
+        var snapshot = new Dictionary<ulong, IReadOnlyDictionary<string, ForgeFieldValue>>();
+        foreach (var bundleValues in _fieldValues)
+        {
+            snapshot.Add(
+                bundleValues.Key,
+                new System.Collections.ObjectModel.ReadOnlyDictionary<string, ForgeFieldValue>(
+                    new Dictionary<string, ForgeFieldValue>(bundleValues.Value, StringComparer.Ordinal)));
+        }
+
+        return new System.Collections.ObjectModel.ReadOnlyDictionary<
+            ulong, IReadOnlyDictionary<string, ForgeFieldValue>>(snapshot);
+    }
+
+    internal static ForgeExperienceDraft Restore(
+        ForgeExperience baseline,
+        ForgeExperience current,
+        long revision,
+        IReadOnlyDictionary<ulong, IReadOnlyDictionary<string, ForgeFieldValue>> fieldValues)
+    {
+        ArgumentNullException.ThrowIfNull(baseline);
+        ArgumentNullException.ThrowIfNull(current);
+        ArgumentNullException.ThrowIfNull(fieldValues);
+        if (baseline.Id != current.Id)
+            throw new ArgumentException("Baseline and current Experience identities must match.");
+        if (revision < 0)
+            throw new ArgumentOutOfRangeException(nameof(revision));
+
+        var currentBundleIds = current.MicroBundles.Select(x => x.Descriptor.Id).ToHashSet();
+        foreach (var bundleValues in fieldValues)
+        {
+            if (!currentBundleIds.Contains(bundleValues.Key))
+                throw new ArgumentException(
+                    $"Typed editor values reference MicroBundle {bundleValues.Key}, which is absent from the current Experience.");
+            ArgumentNullException.ThrowIfNull(bundleValues.Value);
+            if (bundleValues.Value.Any(pair =>
+                    string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
+                throw new ArgumentException("Typed editor values must have non-empty names and non-null values.");
+        }
+
+        var draft = new ForgeExperienceDraft(baseline);
+        draft._name = current.Name;
+        draft._ontology.Clear();
+        draft._ontology.AddRange(current.Ontology);
+        draft._bundles.Clear();
+        draft._bundles.AddRange(current.MicroBundles.Select(CloneBundle));
+        foreach (var bundleValues in fieldValues)
+        {
+            draft._fieldValues.Add(
+                bundleValues.Key,
+                new Dictionary<string, ForgeFieldValue>(bundleValues.Value, StringComparer.Ordinal));
+        }
+
+        draft.Revision = revision;
+        if (draft.IsModified && revision == 0)
+            throw new ArgumentException("A modified draft must have a non-zero revision.");
+
+        return draft;
+    }
+
     private void AdvanceRevision() => Revision = checked(Revision + 1);
 
     private static ForgeMicroBundle CloneBundle(ForgeMicroBundle bundle) =>
