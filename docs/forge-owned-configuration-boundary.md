@@ -119,3 +119,12 @@ Do not describe these future capabilities as complete merely because the schema 
 ---
 
 <p align="center"><em>The Singularity Workshop — Tools for the curious, the bold, and the systemically inclined.</em><br><strong>Because state shouldn't be a mess.</strong></p>
+
+
+## Versioned typed-value document v1
+
+`ForgeFieldValueSerializer` now serializes the immutable editor-side value tree independently of the portable Experience artifact. Its strict `thesingularityworkshop.forge-field-value` version-1 document represents String, Int64 Integer, finite Float, Boolean, and recursively nested Object values. Serialization preserves object insertion order; deserialization rejects unsupported format/version, unknown or missing members, duplicate JSON properties at any depth, malformed kind/payload combinations, non-Int64 integer values, and non-finite floats.
+
+This is a reusable serialization primitive for the next Forge-owned draft-persistence increment. It is **not yet a durable project/draft store**: it does not capture Experience identity, baseline artifact, draft revision, bundle membership, or the association between typed values and MicroBundle identity. It also deliberately does not use display-name paths as stable parameter IDs, does not alter portable Experience artifact v1, and does not encode runtime configuration bytes. Those semantics remain blocked on the explicit parameter-identity contract and future draft-envelope design.
+
+Tests cover all supported kinds, nested/empty objects, Int64 extremes, deterministic round trips, strict version/format handling, duplicate and unknown members, malformed values, and non-finite float rejection.
