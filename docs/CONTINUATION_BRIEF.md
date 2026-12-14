@@ -492,3 +492,11 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Added internal detached snapshot/restore seams on `ForgeExperienceDraft`. Round-trip tests cover modified drafts, clean drafts, reverted drafts with a non-zero revision, opaque configuration bytes, nested typed values, duplicate field entries, unsupported versions, unknown/duplicate members, and references to absent MicroBundles.
 - The format is deliberately a serializer, not a storage subsystem. Atomic file writes/locking, provenance/history, stable parameter IDs, schema migration, and schema revalidation on reload remain open. The schema is not embedded; callers must reacquire the exact MicroBundle ID/version schema and revalidate restored typed values before accepting them for further authoring or compilation.
 - Implementation commits: snapshot/restore `bdf14bb751bef556baf7b4a8a16b5045bc6bbd91`; serializer `cae3c3d2aaf20d1927f9bcec87afa3f8c324334b`; tests `4825224f880c34dca6957ff009917127c47ef3f5`. Exact-head .NET 10 validation [#392](https://github.com/TrentBest/TheForge/actions/runs/49211412819) is queued; verify before marking the increment green.
+
+
+### Follow-up — normalize invalid typed-object names (2026-12-13)
+
+- Hardened `ForgeFieldValueSerializer.Deserialize` so blank nested object-field names are reported as `JsonException`, consistent with the strict document parser, rather than leaking the value factory's lower-level `ArgumentException`.
+- Added a regression test for a whitespace-only nested object property.
+- Implementation commit: `95d27e4fef555afcb2663eb60561ed2747789a46`; test commit: `e0041c221e1910f0cb275d00d4b994c0ac806f24`. Exact-head .NET 10 run [#400](https://github.com/TrentBest/TheForge/actions/runs/49211906820) is queued.
+- The Artifact Vault source links are refreshed to these exact commits; the new Pages artifact run will be checked separately and remains non-deploying.
