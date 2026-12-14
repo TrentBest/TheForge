@@ -36,8 +36,10 @@ public static class ForgeExperienceDraftSerializer
             writer.WriteStartArray();
             foreach (var bundle in values)
             {
+                var descriptor = draft.MicroBundles.Single(x => x.Descriptor.Id == bundle.Key).Descriptor;
                 writer.WriteStartObject();
                 writer.WriteNumber("bundleId", bundle.Key);
+                writer.WriteString("bundleVersion", descriptor.Version);
                 writer.WritePropertyName("fields");
                 writer.WriteStartArray();
                 foreach (var field in bundle.Value)
@@ -94,15 +96,24 @@ public static class ForgeExperienceDraftSerializer
         if (typedValuesElement.ValueKind != JsonValueKind.Array)
             throw new JsonException("typedValues must be an array.");
 
+        var currentBundles = current.MicroBundles.ToDictionary(x => x.Descriptor.Id);
         var typedValues = new Dictionary<ulong, IReadOnlyDictionary<string, ForgeFieldValue>>();
         foreach (var bundleElement in typedValuesElement.EnumerateArray())
         {
             RequireObject(bundleElement, "A typed-values bundle entry must be an object.");
-            RequireExactProperties(bundleElement, "bundleId", "fields");
+            RequireExactProperties(bundleElement, "bundleId", "bundleVersion", "fields");
 
             var bundleIdElement = RequiredProperty(bundleElement, "bundleId");
             if (!bundleIdElement.TryGetUInt64(out var bundleId) || bundleId == 0)
                 throw new JsonException("A typed-values bundle entry must have a non-zero UInt64 bundleId.");
+
+            var bundleVersionElement = RequiredProperty(bundleElement, "bundleVersion");
+            if (bundleVersionElement.ValueKind != JsonValueKind.String ||
+                string.IsNullOrWhiteSpace(bundleVersionElement.GetString()))
+                throw new JsonException("A typed-values bundle entry must have a non-empty bundleVersion.");
+            if (!currentBundles.TryGetValue(bundleId, out var currentBundle) ||
+                !string.Equals(currentBundle.Descriptor.Version, bundleVersionElement.GetString(), StringComparison.Ordinal))
+                throw new JsonException($"Typed editor values do not match the current MicroBundle {bundleId} version.");
 
             var fieldsElement = RequiredProperty(bundleElement, "fields");
             if (fieldsElement.ValueKind != JsonValueKind.Array)
