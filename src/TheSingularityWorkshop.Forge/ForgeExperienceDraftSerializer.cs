@@ -127,6 +127,9 @@ public static class ForgeExperienceDraftSerializer
 
             }
 
+            if (fields.Count == 0)
+                throw new JsonException("A typed-values bundle entry must contain at least one field.");
+
             if (!typedValues.TryAdd(
                     bundleId,
                     new System.Collections.ObjectModel.ReadOnlyDictionary<string, ForgeFieldValue>(fields)))
