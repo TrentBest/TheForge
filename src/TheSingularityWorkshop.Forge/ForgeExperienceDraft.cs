@@ -382,21 +382,7 @@ public sealed class ForgeExperienceDraft
     /// Returns the original Experience baseline, excluding editor-only typed overrides.
     /// Used by the Forge-owned draft persistence envelope.
     /// </summary>
-    internal ForgeExperience GetBaselineExperienceSnapshot()
-    {
-        var experience = new ForgeExperience(_id, _baseline._name, _baseline._ontology);
-        foreach (var bundle in _baseline._bundles)
-        {
-            experience.AddMicroBundle(
-                bundle.Descriptor.Id,
-                bundle.Descriptor.Version,
-                bundle.Descriptor.Dependencies,
-                bundle.Descriptor.Providers,
-                bundle.Configuration);
-        }
-
-        return experience;
-    }
+    internal ForgeExperience GetBaselineExperienceSnapshot() => _baseline.ToExperience(_id);
 
     /// <summary>
     /// Returns current authored content with opaque configuration bytes unchanged.
@@ -533,6 +519,22 @@ public sealed class ForgeExperienceDraft
             IEnumerable<ForgeMicroBundle> bundles,
             IReadOnlyDictionary<ulong, Dictionary<string, ForgeFieldValue>> fieldValues) =>
             new(name, ontology.ToArray(), bundles.Select(CloneBundle).ToArray(), CloneFieldValues(fieldValues));
+
+        public ForgeExperience ToExperience(ulong id)
+        {
+            var experience = new ForgeExperience(id, _name, _ontology);
+            foreach (var bundle in _bundles)
+            {
+                experience.AddMicroBundle(
+                    bundle.Descriptor.Id,
+                    bundle.Descriptor.Version,
+                    bundle.Descriptor.Dependencies,
+                    bundle.Descriptor.Providers,
+                    bundle.Configuration);
+            }
+
+            return experience;
+        }
 
         public bool Matches(
             string name,
