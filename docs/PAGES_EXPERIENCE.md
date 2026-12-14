@@ -10,14 +10,14 @@ The visitor is invited into an authoring institution rather than a conventional 
 
 1. **Capability Inspection** — inspect identity, version, dependencies, providers, nested fields, defaults, and bounds. The page uses an explicitly labelled fixture, not a live MicroBundle consumer.
 2. **Authoring Bench** — exercise an integer-bound validation example, including the precision boundary above 2^53. The browser instrument uses BigInt so its own teaching behavior does not repeat JavaScript Number precision loss. The production .NET implementation and tests remain the authority.
-3. **Artifact Vault** — inspect and download an illustrative schema-v1 envelope. It is explicitly labelled as browser-created example JSON, not output from the .NET serializer. The page explains that typed draft values are not persisted by artifact v1.
+3. **Artifact Vault** — distinguish the portable Experience artifact v1 from the Forge-owned draft document v1. The latter preserves baseline/current Experience artifacts, revision, and typed editor values as separate versioned documents. The browser download remains an illustrative sample, not output from either .NET serializer. The draft serializer is not a storage backend and does not revalidate values against a MicroBundle schema that is not embedded.
 4. **Assembly Observatory** — follow the ownership boundary: Forge authors; FSM_COS composes; FSM_Execution executes; the host manifests the result. This is an architecture view, not live runtime execution.
 
 ## Truth labels and authority
 
 | Presentation | Status | Authority |
 |---|---|---|
-| .NET schema inspection, typed values, validation, revisioned draft edits, flat artifact serializer | Implemented and tested | TheForge source and tests |
+| .NET schema inspection, typed values, validation, revisioned draft edits, flat Experience artifact serializer, and versioned draft-document serializer | Implemented; exact-head validation pending for the latest draft-document increment | TheForge source and tests |
 | Browser-side integer validation and downloadable example envelope | Illustrative teaching model | This page's source; not a substitute for .NET execution |
 | Spatial gantry/foundry appearance | Illustrative presentation | StoryBuilder owns authored scene/canon if adopted |
 | Production MicroBundle configuration codec | Not established | Requires a versioned schema identity contract and a real consumer-owned payload contract |
@@ -31,7 +31,10 @@ The visitor is invited into an authoring institution rather than a conventional 
 - [Typed values and validation](../src/TheSingularityWorkshop.Forge/ForgeFieldValue.cs)
 - [Typed value tests, including exact Int64 bounds](../tests/TheSingularityWorkshop.Forge.Tests/ForgeFieldValueTests.cs)
 - [Revisioned draft implementation](../src/TheSingularityWorkshop.Forge/ForgeExperienceDraft.cs)
-- [Portable artifact serializer](../src/TheSingularityWorkshop.Forge/ForgeExperienceArtifactSerializer.cs)
+- [Portable Experience artifact serializer](../src/TheSingularityWorkshop.Forge/ForgeExperienceArtifactSerializer.cs)
+- [Versioned Forge draft-document serializer](../src/TheSingularityWorkshop.Forge/ForgeExperienceDraftSerializer.cs)
+- [Draft-document round-trip and rejection tests](../tests/TheSingularityWorkshop.Forge.Tests/ForgeExperienceDraftSerializerTests.cs)
+- [Standalone typed-value document serializer](../src/TheSingularityWorkshop.Forge/ForgeFieldValueSerializer.cs)
 - [Artifact serializer tests](../tests/TheSingularityWorkshop.Forge.Tests/ForgeExperienceArtifactSerializerTests.cs)
 - [MicroBundle configuration contract audit](microbundle-configuration-contract-audit.md)
 - [Latest exact-head authoring validation](https://github.com/TrentBest/TheForge/actions/runs/49016349155)
@@ -42,7 +45,8 @@ The visitor is invited into an authoring institution rather than a conventional 
 - Station navigation is keyboard-operable; the validation result is announced through a live region.
 - Reduced-motion preferences disable the decorative orbit animation and smooth scrolling.
 - The interactive bench uses BigInt and rejects values outside signed Int64 before applying the fixture's inclusive bounds.
-- The download is an example envelope only. It does not invoke the .NET serializer, persist a draft, or create a runtime-ready package.
+- The download is an example envelope only. It does not invoke the .NET serializers, write a draft to durable storage, or create a runtime-ready package.
+- The draft document preserves the saved baseline/current state and revisioned typed-value tree, but atomic file writes, provenance, and schema revalidation on reload remain outside this serializer.
 
 ## StoryBuilder handoff
 
@@ -102,3 +106,13 @@ This branch may build and validate a review artifact. It must not deploy. A publ
 - The regression test suite covers that rejection. Implementation is pinned at [`f0ebdcf`](https://github.com/TrentBest/TheForge/commit/f0ebdcfe9be9ca636d9cef644fd4a2ad50477a99); tests are pinned at [`181429c`](https://github.com/TrentBest/TheForge/commit/181429c8c476009b9808b17ae5f490f5d747c865).
 - The Artifact Vault source/test links have been updated to those exact commits. Exact-head .NET 10 validation for test commit `181429c` is queued as [Forge run #382](https://github.com/TrentBest/TheForge/actions/runs/49210893024); do not claim this additional hardening green until it completes.
 - The preceding typed-value serializer test checkpoint passed [Forge run #375](https://github.com/TrentBest/TheForge/actions/runs/49210428680), and documentation head `f711083` passed [run #377](https://github.com/TrentBest/TheForge/actions/runs/49210497253). The latest Pages source-link refresh is being packaged separately; its artifact digest will be recorded after validation completes.
+
+
+## Forge draft-document v1 — implementation handoff (2026-12-13)
+
+- Added `ForgeExperienceDraftSerializer`, a strict version-1 Forge-owned draft document separate from portable Experience artifact v1. It stores the baseline and current Experience artifacts, monotonic draft revision, and per-MicroBundle typed editor values (each value uses the separately versioned typed-value document).
+- Restore preserves whether the draft is modified relative to its original baseline, including a reverted draft whose revision remains non-zero. It rejects duplicate JSON properties, duplicate bundle/field entries, unknown or missing members, non-canonical Base64, unsupported versions, invalid bundle references, empty typed-value groups, and a modified revision-zero document.
+- Internal draft snapshot/restore seams preserve opaque configuration bytes independently from typed editor values. No codec is guessed and no typed value is silently merged into runtime configuration.
+- **Not included:** file-system storage, atomic replacement/locking, provenance, stable MicroBundle parameter IDs, migration tooling, or schema revalidation during deserialization. A caller must reacquire the exact MicroBundle schema and revalidate restored typed values before treating them as valid edits for a current schema.
+- Source commits: draft snapshot seam [`bdf14bb`](https://github.com/TrentBest/TheForge/commit/bdf14bb751bef556baf7b4a8a16b5045bc6bbd91), draft serializer [`cae3c3d`](https://github.com/TrentBest/TheForge/commit/cae3c3d2aaf20d1927f9bcec87afa3f8c324334b), tests [`4825224`](https://github.com/TrentBest/TheForge/commit/4825224f880c34dca6957ff009917127c47ef3f5).
+- Exact-head .NET 10 run [#392](https://github.com/TrentBest/TheForge/actions/runs/49211412819) is queued for the test checkpoint; do not mark the draft-document increment green until it completes.
