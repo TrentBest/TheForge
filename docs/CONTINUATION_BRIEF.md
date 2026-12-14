@@ -465,3 +465,13 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - This supersedes the earlier in-progress note for run #370. The Pages artifact run #9 remains valid for its own source commit `2b0abd4b659befa6dfdc1f1e9b8a685706725f8e`; it is not an exact-head Pages package for `f3b90c8` and is not a public deployment.
 - PR [#9](https://github.com/TrentBest/TheForge/pull/9) remains open, unmerged, and non-mergeable against `development`. Its description has been aligned to the .NET 10 implementation and current limitations.
 - No merge, rebase, retarget, release, package publication, branch deletion, Pages deployment, FSM_COS edit, or `master` change was performed.
+
+
+### Follow-up — typed field-value document primitive (2026-12-13)
+
+- Added `ForgeFieldValueSerializer`, a strict, standalone, version-1 JSON representation for immutable Forge editor values (String, Int64 Integer, finite Float, Boolean, nested Object). It is intentionally separate from `ForgeExperienceArtifactSerializer` v1 and from any MicroBundle runtime payload contract.
+- The parser rejects duplicate properties at every depth, unknown/missing members, unsupported format/schema versions, malformed kind/value combinations, integers outside Int64, and non-finite floats. Serialization preserves nested object insertion order.
+- Added focused round-trip and rejection tests, including Int64 extremes, nested and empty objects, deterministic output, malformed shapes, duplicate properties, and non-finite floats.
+- Implementation commit: `ed1499a337214ae0a44542e05d3da2d17d475a99`; test commit: `bee565146032126d69eb5388e73b92e55677dce0`. Exact-head .NET 10 CI for the test commit must be checked before this increment is called green.
+- This is a serialization primitive, **not yet durable draft persistence**. It does not capture baseline, Experience identity, revision, bundle association, or provenance. The next increment should define and test a Forge-owned draft envelope without changing portable Experience artifact v1 or pretending display-name paths are stable MicroBundle parameter IDs.
+- Latest observed PR #9 state before this increment: open, unmerged, and non-mergeable against `development`; re-check exact head and comparison. No rebase, retarget, merge, publication, Pages deployment, branch deletion, FSM_COS edit, credential change, or `master` change was performed.
