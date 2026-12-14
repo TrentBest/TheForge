@@ -3,9 +3,12 @@ using System.Text.Json;
 namespace TheSingularityWorkshop.Forge;
 
 /// <summary>
-/// Persists a Forge-owned revisioned draft independently of the portable Experience
-/// artifact and MicroBundle runtime payload formats. Typed editor values are embedded
-/// as their own versioned documents; they are not encoded into opaque configuration.
+/// Serializes a Forge-owned revisioned draft document independently of the portable
+/// Experience artifact and MicroBundle runtime payload formats. Typed editor values are
+/// embedded as their own versioned documents; they are not encoded into opaque configuration.
+/// Deserialization restores the saved value tree but cannot revalidate it against a
+/// MicroBundle schema that is not embedded in this document. Storage, atomic file writes,
+/// provenance, and schema revalidation remain caller/workflow responsibilities.
 /// </summary>
 public static class ForgeExperienceDraftSerializer
 {
