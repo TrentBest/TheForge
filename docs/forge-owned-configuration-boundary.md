@@ -132,10 +132,13 @@ Tests cover all supported kinds, nested/empty objects, Int64 extremes, determini
 
 ## Forge draft-document v1
 
-`ForgeExperienceDraftSerializer` now writes a strict version-1 Forge-owned draft document, separate from `ForgeExperienceArtifactSerializer` v1. It preserves the original baseline Experience artifact, current opaque Experience state, monotonic revision, and typed editor values grouped by MicroBundle ID and field name. Each typed value is carried as its own versioned `ForgeFieldValueSerializer` document. This keeps typed authoring intent separate from opaque runtime configuration bytes.
+`ForgeExperienceDraftSerializer` now writes a strict version-1 Forge-owned draft document, separate from `ForgeExperienceArtifactSerializer` v1. It preserves the original baseline Experience artifact, current opaque Experience state, monotonic revision, and typed editor values grouped by exact MicroBundle ID/version and field name. Each typed value is carried as its own versioned `ForgeFieldValueSerializer` document. This keeps typed authoring intent separate from opaque runtime configuration bytes.
 
 The draft serializer restores clean, modified, and reverted draft states, including a non-zero revision after a semantic revert. It rejects duplicate JSON properties, duplicate field/bundle entries, unsupported versions, unknown/missing members, malformed Base64, invalid MicroBundle references, empty value groups, and modified content with revision zero.
 
 The document currently uses schema field names as editor-side keys because the published MicroBundleDomain package pinned by Forge does not expose the newer stable `ParameterId` API. Those names are not claimed as durable cross-version identities. The serializer does not embed the MicroBundle schema, so deserialization cannot revalidate values against current schema definitions. Consumers must reacquire the exact ID/version schema and validate before accepting restored values for further authoring or compilation.
 
 This is a **document serializer**, not a storage subsystem. Atomic file writes, locking/concurrency, provenance/history, schema migration, stable parameter-ID adoption, and runtime codec integration remain open. The format does not change portable Experience artifact v1 or define a MicroBundle payload format.
+
+
+The v1 draft envelope also records the exact MicroBundle version beside each typed-value group and rejects restoration if that version does not match the current Experience artifact. This is a compatibility guard at the bundle level, not stable identity for individual fields. Field names remain temporary editor-side keys until Forge adopts a released stable-parameter-ID contract. The document does not embed schema definitions and therefore does not revalidate restored values.
