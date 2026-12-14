@@ -123,3 +123,11 @@ This branch may build and validate a review artifact. It must not deploy. A publ
 - Artifact Vault now pins the typed-value serializer to [`95d27e4`](https://github.com/TrentBest/TheForge/commit/95d27e4fef555afcb2663eb60561ed2747789a46) and its regression tests to [`e0041c2`](https://github.com/TrentBest/TheForge/commit/e0041c221e1910f0cb275d00d4b994c0ac806f24). The added parser regression rejects blank nested object-field names as a structured JSON error instead of leaking a lower-level argument exception.
 - The draft-document source/test links remain pinned to serializer [`cae3c3d`](https://github.com/TrentBest/TheForge/commit/cae3c3d2aaf20d1927f9bcec87afa3f8c324334b) and tests [`4825224`](https://github.com/TrentBest/TheForge/commit/4825224f880c34dca6957ff009917127c47ef3f5). The subsequent baseline snapshot refactor is [`79ee09c`](https://github.com/TrentBest/TheForge/commit/79ee09c4f37125ec5f27836e9d9cb1793479a21).
 - Exact-head .NET 10 run [#400](https://github.com/TrentBest/TheForge/actions/runs/49211906820) is queued for the latest typed-value parser/test commits. The refreshed Pages artifact is queued after the new station links; its digest will be recorded only after it completes.
+
+
+### Exact MicroBundle version binding in draft documents (2026-12-13)
+
+- Draft-document v1 now records the exact MicroBundle version alongside each bundle's typed editor values. Deserialization verifies that the typed-value group matches the current Experience's exact bundle ID/version before restoring it.
+- This closes an ambiguity in which a typed editor-value group could otherwise be associated with a different version of the same bundle ID. It does not replace stable parameter IDs inside the schema and does not validate the value tree against a schema that is not embedded.
+- Implementation [`077c7a2`](https://github.com/TrentBest/TheForge/commit/077c7a28a21e861f99724d02037083fb7972a539); regression test [`246ac90`](https://github.com/TrentBest/TheForge/commit/246ac900806a0f51416273b30620f0851339b717). Exact-head .NET 10 run [#405](https://github.com/TrentBest/TheForge/actions/runs/49212129986) is queued.
+- Artifact Vault links are refreshed to these exact serializer/test commits. The refreshed artifact digest will be recorded after its artifact-only workflow completes.
