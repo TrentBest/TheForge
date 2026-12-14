@@ -500,3 +500,11 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Added a regression test for a whitespace-only nested object property.
 - Implementation commit: `95d27e4fef555afcb2663eb60561ed2747789a46`; test commit: `e0041c221e1910f0cb275d00d4b994c0ac806f24`. Exact-head .NET 10 run [#400](https://github.com/TrentBest/TheForge/actions/runs/49211906820) is queued.
 - The Artifact Vault source links are refreshed to these exact commits; the new Pages artifact run will be checked separately and remains non-deploying.
+
+
+### Follow-up — bind persisted typed values to exact MicroBundle versions (2026-12-13)
+
+- Draft-document v1 now stores `bundleVersion` alongside each MicroBundle ID's typed field values and verifies that the group matches the current Experience's exact ID/version before restoring.
+- Added a regression test proving a typed-value group cannot be restored against another version of the same MicroBundle ID.
+- Implementation commit: `077c7a28a21e861f99724d02037083fb7972a539`; test commit: `246ac900806a0f51416273b30620f0851339b717`. Exact-head .NET 10 run [#405](https://github.com/TrentBest/TheForge/actions/runs/49212129986) is queued.
+- This is bundle-level compatibility validation, not stable per-field identity or schema validation. Field names remain editor-side keys; callers still need to reacquire the exact schema and validate the restored value tree.
