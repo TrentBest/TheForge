@@ -119,6 +119,24 @@ public sealed class ForgeExperienceDraftSerializerTests
     }
 
     [Fact]
+    public void DeserializerRejectsTypedValuesBoundToAnotherMicroBundleVersion()
+    {
+        var source = new ForgeExperience(8106, "Bundle version");
+        source.AddMicroBundle(8206, "1.0.0");
+        var draft = new ForgeExperienceDraft(source);
+        var definition = new MicroBundleDefinition(
+            "Example",
+            new MicroBundleDescriptor(8206, "1.0.0"),
+            [new MicroBundleField("Count", MicroBundleFieldKind.Integer, 1, 0, 10)]);
+        draft.TrySetFieldValue(8206, definition, "Count", ForgeFieldValue.FromInteger(3));
+        var json = Encoding.UTF8.GetString(ForgeExperienceDraftSerializer.Serialize(draft))
+            .Replace("\"bundleVersion\":\"1.0.0\"", "\"bundleVersion\":\"2.0.0\"", StringComparison.Ordinal);
+
+        Assert.Throws<JsonException>(() =>
+            ForgeExperienceDraftSerializer.Deserialize(Encoding.UTF8.GetBytes(json)));
+    }
+
+    [Fact]
     public void DeserializerRejectsTypedValuesForBundlesOutsideCurrentExperience()
     {
         var source = new ForgeExperience(8105, "Bundle identity");
