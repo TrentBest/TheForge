@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Text;
 using System.Text.Json;
 
 namespace TheSingularityWorkshop.Forge;
@@ -70,7 +72,10 @@ public static class ForgeFieldValueSerializer
         switch (value.Kind)
         {
             case ForgeFieldValueKind.String:
-                writer.WriteString("stringValue", value.StringValue);
+                var text = value.StringValue!;
+                if (!IsWellFormedUtf16(text))
+                    throw new JsonException("String values must contain well-formed UTF-16.");
+                writer.WriteString("stringValue", text);
                 break;
             case ForgeFieldValueKind.Integer:
                 writer.WriteNumber("integerValue", value.IntegerValue!.Value);
@@ -149,6 +154,19 @@ public static class ForgeFieldValueSerializer
             default:
                 throw new NotSupportedException($"Field value kind '{kind}' is not supported.");
         }
+    }
+
+    private static bool IsWellFormedUtf16(string value)
+    {
+        var remaining = value.AsSpan();
+        while (!remaining.IsEmpty)
+        {
+            if (Rune.DecodeFromUtf16(remaining, out _, out var consumed) != OperationStatus.Done)
+                return false;
+            remaining = remaining[consumed..];
+        }
+
+        return true;
     }
 
     private static JsonElement RequiredProperty(JsonElement element, string name)
