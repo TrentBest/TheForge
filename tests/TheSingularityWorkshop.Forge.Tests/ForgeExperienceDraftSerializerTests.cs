@@ -94,7 +94,7 @@ public sealed class ForgeExperienceDraftSerializerTests
     }
 
     [Fact]
-    public void DeserializerRejectsDuplicateBundleAndFieldEntries()
+    public void DeserializerRejectsDuplicateFieldEntries()
     {
         var source = new ForgeExperience(8104, "Duplicate typed values");
         source.AddMicroBundle(8204, "1.0.0");
@@ -106,15 +106,13 @@ public sealed class ForgeExperienceDraftSerializerTests
         draft.TrySetFieldValue(8204, definition, "Count", ForgeFieldValue.FromInteger(3));
         var json = Encoding.UTF8.GetString(ForgeExperienceDraftSerializer.Serialize(draft));
 
-        var duplicateField = json.Replace(
-            "\"name\":\"Count\",\"document\":",
-            "\"name\":\"Count\",\"document\":", StringComparison.Ordinal);
-        // Duplicate the complete typed field entry by duplicating the typedValues array item.
-        var typedStart = duplicateField.IndexOf("\"typedValues\":[", StringComparison.Ordinal);
-        var entryStart = duplicateField.IndexOf('{', typedStart);
-        var entryEnd = duplicateField.IndexOf('}', entryStart) + 1;
-        var entry = duplicateField[entryStart..entryEnd];
-        duplicateField = duplicateField.Insert(entryEnd, "," + entry);
+        // Duplicate the complete typed field entry inside the fields array.
+        var typedStart = json.IndexOf("\"typedValues\":[", StringComparison.Ordinal);
+        var fieldsStart = json.IndexOf("\"fields\":[", typedStart, StringComparison.Ordinal);
+        var entryStart = json.IndexOf('{', fieldsStart);
+        var entryEnd = json.IndexOf('}', entryStart) + 1;
+        var entry = json[entryStart..entryEnd];
+        var duplicateField = json.Insert(entryEnd, "," + entry);
 
         Assert.Throws<JsonException>(() =>
             ForgeExperienceDraftSerializer.Deserialize(Encoding.UTF8.GetBytes(duplicateField)));
