@@ -475,3 +475,12 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Implementation commit: `ed1499a337214ae0a44542e05d3da2d17d475a99`; test commit: `bee565146032126d69eb5388e73b92e55677dce0`. Exact-head .NET 10 CI for the test commit must be checked before this increment is called green.
 - This is a serialization primitive, **not yet durable draft persistence**. It does not capture baseline, Experience identity, revision, bundle association, or provenance. The next increment should define and test a Forge-owned draft envelope without changing portable Experience artifact v1 or pretending display-name paths are stable MicroBundle parameter IDs.
 - Latest observed PR #9 state before this increment: open, unmerged, and non-mergeable against `development`; re-check exact head and comparison. No rebase, retarget, merge, publication, Pages deployment, branch deletion, FSM_COS edit, credential change, or `master` change was performed.
+
+
+### Follow-up — reject lossy UTF-16 serialization (2026-12-13)
+
+- Code review of `ForgeFieldValueSerializer` identified that a .NET string can contain an unpaired UTF-16 surrogate. Encoding such a value as JSON can replace malformed text, violating lossless authoring-value preservation.
+- The serializer now validates well-formed UTF-16 before writing string values and rejects malformed text with `JsonException`. Added a regression test for an unpaired high surrogate.
+- Implementation commit: `f0ebdcfe9be9ca636d9cef644fd4a2ad50477a99`; corrected/expanded test-suite commit: `181429c8c476009b9808b17ae5f490f5d747c865`.
+- The test commit's exact-head .NET 10 workflow is queued as [run #382](https://github.com/TrentBest/TheForge/actions/runs/49210893024); verify before marking this hardening green.
+- The Pages Artifact Vault links now pin the serializer source and test file to these exact commits. A fresh artifact-only package is pending after the source-link refresh; it remains non-deploying.
