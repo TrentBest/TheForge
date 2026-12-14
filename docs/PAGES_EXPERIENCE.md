@@ -86,3 +86,11 @@ This branch may build and validate a review artifact. It must not deploy. A publ
 - The refreshed static candidate is being revalidated by the artifact-only Pages workflow after this source-link update. Its result and artifact digest will be recorded only after the workflow completes.
 - StoryBuilder issue [#21](https://github.com/TrentBest/StoryBuilder/issues/21) received the exact-head validation and destination/route ownership update. The canonical Forge Workshop destination ID, visitor route, scenes/beats, pacing, and map placement remain StoryBuilder decisions.
 - No public deployment, merge, release, package publication, or master update is authorized or performed.
+
+
+## Typed editor-value serialization evidence — 2026-12-13
+
+- The Artifact Vault now distinguishes the portable Experience artifact v1 from the standalone typed editor-value document v1. It explicitly says that the typed-value document is not a durable draft envelope and that portable Experience artifact v1 still does not persist draft baseline, revision, or typed-value association.
+- The station's source/test links are pinned to code/test commit [`bee5651`](https://github.com/TrentBest/TheForge/commit/bee565146032126d69eb5388e73b92e55677dce0), which adds `ForgeFieldValueSerializer` and its regression suite.
+- Exact-head .NET 10 validation passed on that code/test commit in [Forge run #375](https://github.com/TrentBest/TheForge/actions/runs/49210428680). The subsequent documentation head [`f711083`](https://github.com/TrentBest/TheForge/commit/f711083689fc433cd8496ab03f8198d0e9f86352) also passed Restore/Build/Test in [Forge run #377](https://github.com/TrentBest/TheForge/actions/runs/49210497253).
+- The updated site is being packaged through the artifact-only Pages workflow. The new artifact digest will be recorded after completion. No deployment is performed by that workflow.
