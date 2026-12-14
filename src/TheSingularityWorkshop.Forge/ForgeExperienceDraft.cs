@@ -455,6 +455,8 @@ public sealed class ForgeExperienceDraft
                 throw new ArgumentException(
                     $"Typed editor values reference MicroBundle {bundleValues.Key}, which is absent from the current Experience.");
             ArgumentNullException.ThrowIfNull(bundleValues.Value);
+            if (bundleValues.Value.Count == 0)
+                throw new ArgumentException("Typed editor value entries cannot be empty.");
             if (bundleValues.Value.Any(pair =>
                     string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
                 throw new ArgumentException("Typed editor values must have non-empty names and non-null values.");
