@@ -29,8 +29,8 @@ public sealed class ForgeExperienceDraftSerializerTests
             ]);
         var edit = draft.TrySetFieldValue(
             8200, definition, new[] { "Settings", "Count" }, ForgeFieldValue.FromInteger(7));
-        Assert.True(edit.Accepted);
-        Assert.True(edit.Changed);
+        Assert.True(edit.IsAccepted);
+        Assert.True(edit.HasChanged);
 
         var bytes = ForgeExperienceDraftSerializer.Serialize(draft);
         var restored = ForgeExperienceDraftSerializer.Deserialize(bytes);
@@ -56,7 +56,7 @@ public sealed class ForgeExperienceDraftSerializerTests
         var restored = ForgeExperienceDraftSerializer.Deserialize(
             ForgeExperienceDraftSerializer.Serialize(new ForgeExperienceDraft(source)));
 
-        Assert.Equal(0, restored.Revision);
+        Assert.Equal(0L, restored.Revision);
         Assert.False(restored.IsModified);
         Assert.Equal(source.Name, restored.Name);
         Assert.Equal(source.MicroBundles.Count, restored.MicroBundles.Count);
@@ -73,7 +73,7 @@ public sealed class ForgeExperienceDraftSerializerTests
         var restored = ForgeExperienceDraftSerializer.Deserialize(
             ForgeExperienceDraftSerializer.Serialize(draft));
 
-        Assert.Equal(2, restored.Revision);
+        Assert.Equal(2L, restored.Revision);
         Assert.False(restored.IsModified);
     }
 
