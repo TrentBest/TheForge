@@ -147,9 +147,16 @@ public static class ForgeFieldValueSerializer
                 RequireExactProperties(element, "kind", "children");
                 var children = RequiredProperty(element, "children");
                 RequireObject(children, "Object field-value children must be a JSON object.");
-                return ForgeFieldValue.FromObject(children.EnumerateObject().Select(
-                    property => new KeyValuePair<string, ForgeFieldValue>(
-                        property.Name, ReadValue(property.Value))));
+                try
+                {
+                    return ForgeFieldValue.FromObject(children.EnumerateObject().Select(
+                        property => new KeyValuePair<string, ForgeFieldValue>(
+                            property.Name, ReadValue(property.Value))));
+                }
+                catch (ArgumentException exception)
+                {
+                    throw new JsonException("Object field-value names must be non-empty and unique.", exception);
+                }
 
             default:
                 throw new NotSupportedException($"Field value kind '{kind}' is not supported.");
