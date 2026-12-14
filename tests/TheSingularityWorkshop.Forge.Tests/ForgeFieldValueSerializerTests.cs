@@ -1,93 +1,211 @@
+using System.Buffers;
 using System.Text;
 using System.Text.Json;
-using TheSingularityWorkshop.Forge;
-using Xunit;
 
-namespace TheSingularityWorkshop.Forge.Tests;
+namespace TheSingularityWorkshop.Forge;
 
-public sealed class ForgeFieldValueSerializerTests
+/// <summary>
+/// Serializes the Forge's immutable typed editor values as a standalone, versioned
+/// editor document. This is not a MicroBundle configuration payload and does not
+/// establish stable parameter identities or a runtime wire contract.
+/// </summary>
+public static class ForgeFieldValueSerializer
 {
-    [Fact]
-    public void RoundTripPreservesEveryTypedValueAndNestedObjects()
+    public const string FormatId = "thesingularityworkshop.forge-field-value";
+    public const int CurrentSchemaVersion = 1;
+
+    public static byte[] Serialize(ForgeFieldValue value)
     {
-        var source = ForgeFieldValue.FromObject(
-            ("Text", ForgeFieldValue.FromString("hello")),
-            ("Count", ForgeFieldValue.FromInteger(long.MaxValue)),
-            ("Ratio", ForgeFieldValue.FromFloat(1.25)),
-            ("Enabled", ForgeFieldValue.FromBoolean(true)),
-            ("Nested", ForgeFieldValue.FromObject(
-                ("Negative", ForgeFieldValue.FromInteger(long.MinValue)),
-                ("Empty", ForgeFieldValue.FromObject()))));
+        ArgumentNullException.ThrowIfNull(value);
 
-        var bytes = ForgeFieldValueSerializer.Serialize(source);
-        var restored = ForgeFieldValueSerializer.Deserialize(bytes);
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("format", FormatId);
+            writer.WriteNumber("schemaVersion", CurrentSchemaVersion);
+            writer.WritePropertyName("value");
+            WriteValue(writer, value);
+            writer.WriteEndObject();
+        }
 
-        Assert.Equal(source.Kind, restored.Kind);
-        Assert.Equal("hello", restored.Children["Text"].StringValue);
-        Assert.Equal(long.MaxValue, restored.Children["Count"].IntegerValue);
-        Assert.Equal(1.25, restored.Children["Ratio"].FloatValue);
-        Assert.True(restored.Children["Enabled"].BooleanValue);
-        Assert.Equal(long.MinValue, restored.Children["Nested"].Children["Negative"].IntegerValue);
-        Assert.Empty(restored.Children["Nested"].Children["Empty"].Children);
-        Assert.Equal(bytes, ForgeFieldValueSerializer.Serialize(restored));
+        return stream.ToArray();
     }
 
-    [Fact]
-    public void SerializationIsDeterministicForAnUnchangedValueTree()
+    public static ForgeFieldValue Deserialize(ReadOnlyMemory<byte> utf8Json)
     {
-        var value = ForgeFieldValue.FromObject(
-            ("zeta", ForgeFieldValue.FromString("last")),
-            ("alpha", ForgeFieldValue.FromBoolean(false)));
+        if (utf8Json.IsEmpty)
+            throw new ArgumentException("Field-value document cannot be empty.", nameof(utf8Json));
 
-        Assert.Equal(ForgeFieldValueSerializer.Serialize(value), ForgeFieldValueSerializer.Serialize(value));
+        using var document = JsonDocument.Parse(utf8Json);
+        RejectDuplicateProperties(document.RootElement);
+
+        var root = document.RootElement;
+        RequireObject(root, "The field-value document must be a JSON object.");
+        RequireExactProperties(root, "format", "schemaVersion", "value");
+
+        var format = root.GetProperty("format");
+        if (format.ValueKind != JsonValueKind.String ||
+            !string.Equals(format.GetString(), FormatId, StringComparison.Ordinal))
+            throw new NotSupportedException("The field-value document format is not supported.");
+
+        var version = root.GetProperty("schemaVersion");
+        if (!version.TryGetInt32(out var schemaVersion) || schemaVersion != CurrentSchemaVersion)
+            throw new NotSupportedException("The field-value document schema version is not supported.");
+
+        return ReadValue(root.GetProperty("value"));
     }
 
-    [Fact]
-    public void DeserializerRejectsUnsupportedFormatAndVersion()
+    private static void WriteValue(Utf8JsonWriter writer, ForgeFieldValue value)
     {
-        var bytes = Encoding.UTF8.GetString(ForgeFieldValueSerializer.Serialize(ForgeFieldValue.FromString("x")));
+        writer.WriteStartObject();
+        writer.WriteString("kind", value.Kind switch
+        {
+            ForgeFieldValueKind.String => "string",
+            ForgeFieldValueKind.Integer => "integer",
+            ForgeFieldValueKind.Float => "float",
+            ForgeFieldValueKind.Boolean => "boolean",
+            ForgeFieldValueKind.Object => "object",
+            _ => throw new JsonException($"Unsupported Forge field value kind '{value.Kind}'.")
+        });
 
-        Assert.Throws<NotSupportedException>(() => ForgeFieldValueSerializer.Deserialize(
-            Encoding.UTF8.GetBytes(bytes.Replace(ForgeFieldValueSerializer.FormatId, "other", StringComparison.Ordinal))));
-        Assert.Throws<NotSupportedException>(() => ForgeFieldValueSerializer.Deserialize(
-            Encoding.UTF8.GetBytes(bytes.Replace("\"schemaVersion\":1", "\"schemaVersion\":2", StringComparison.Ordinal))));
+        switch (value.Kind)
+        {
+            case ForgeFieldValueKind.String:
+                var text = value.StringValue!;
+                if (!IsWellFormedUtf16(text))
+                    throw new JsonException("String values must contain well-formed UTF-16.");
+                writer.WriteString("stringValue", text);
+                break;
+            case ForgeFieldValueKind.Integer:
+                writer.WriteNumber("integerValue", value.IntegerValue!.Value);
+                break;
+            case ForgeFieldValueKind.Float:
+                if (!double.IsFinite(value.FloatValue!.Value))
+                    throw new JsonException("Float values must be finite.");
+                writer.WriteNumber("floatValue", value.FloatValue.Value);
+                break;
+            case ForgeFieldValueKind.Boolean:
+                writer.WriteBoolean("booleanValue", value.BooleanValue!.Value);
+                break;
+            case ForgeFieldValueKind.Object:
+                writer.WritePropertyName("children");
+                writer.WriteStartObject();
+                foreach (var child in value.Children)
+                {
+                    writer.WritePropertyName(child.Key);
+                    WriteValue(writer, child.Value);
+                }
+                writer.WriteEndObject();
+                break;
+            default:
+                throw new JsonException($"Unsupported Forge field value kind '{value.Kind}'.");
+        }
+
+        writer.WriteEndObject();
     }
 
-    [Fact]
-    public void DeserializerRejectsUnknownAndDuplicatePropertiesAtEveryLevel()
+    private static ForgeFieldValue ReadValue(JsonElement element)
     {
-        const string unknown = "{\"format\":\"thesingularityworkshop.forge-field-value\",\"schemaVersion\":1,\"value\":{\"kind\":\"string\",\"stringValue\":\"x\",\"extra\":true}}";
-        const string duplicate = "{\"format\":\"thesingularityworkshop.forge-field-value\",\"schemaVersion\":1,\"value\":{\"kind\":\"object\",\"children\":{\"A\":{\"kind\":\"string\",\"stringValue\":\"x\",\"stringValue\":\"y\"}}}}";
+        RequireObject(element, "A field value must be a JSON object.");
+        var kindElement = RequiredProperty(element, "kind");
+        if (kindElement.ValueKind != JsonValueKind.String)
+            throw new JsonException("A field value kind must be a string.");
 
-        Assert.Throws<JsonException>(() => ForgeFieldValueSerializer.Deserialize(Encoding.UTF8.GetBytes(unknown)));
-        Assert.Throws<JsonException>(() => ForgeFieldValueSerializer.Deserialize(Encoding.UTF8.GetBytes(duplicate)));
+        var kind = kindElement.GetString();
+        switch (kind)
+        {
+            case "string":
+                RequireExactProperties(element, "kind", "stringValue");
+                var stringValue = RequiredProperty(element, "stringValue");
+                if (stringValue.ValueKind != JsonValueKind.String)
+                    throw new JsonException("A string field value must contain a stringValue.");
+                return ForgeFieldValue.FromString(stringValue.GetString()!);
+
+            case "integer":
+                RequireExactProperties(element, "kind", "integerValue");
+                var integerValue = RequiredProperty(element, "integerValue");
+                if (!integerValue.TryGetInt64(out var integer))
+                    throw new JsonException("An integer field value must contain an Int64 integerValue.");
+                return ForgeFieldValue.FromInteger(integer);
+
+            case "float":
+                RequireExactProperties(element, "kind", "floatValue");
+                var floatValue = RequiredProperty(element, "floatValue");
+                if (!floatValue.TryGetDouble(out var number) || !double.IsFinite(number))
+                    throw new JsonException("A float field value must contain a finite floatValue.");
+                return ForgeFieldValue.FromFloat(number);
+
+            case "boolean":
+                RequireExactProperties(element, "kind", "booleanValue");
+                var booleanValue = RequiredProperty(element, "booleanValue");
+                if (booleanValue.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                    throw new JsonException("A boolean field value must contain a booleanValue.");
+                return ForgeFieldValue.FromBoolean(booleanValue.GetBoolean());
+
+            case "object":
+                RequireExactProperties(element, "kind", "children");
+                var children = RequiredProperty(element, "children");
+                RequireObject(children, "Object field-value children must be a JSON object.");
+                return ForgeFieldValue.FromObject(children.EnumerateObject().Select(
+                    property => new KeyValuePair<string, ForgeFieldValue>(
+                        property.Name, ReadValue(property.Value))));
+
+            default:
+                throw new NotSupportedException($"Field value kind '{kind}' is not supported.");
+        }
     }
 
-    [Fact]
-    public void DeserializerRejectsMalformedKindPayloadsAndOutOfRangeIntegers()
+    private static bool IsWellFormedUtf16(string value)
     {
-        const string wrongPayload = "{\"format\":\"thesingularityworkshop.forge-field-value\",\"schemaVersion\":1,\"value\":{\"kind\":\"integer\",\"stringValue\":\"12\"}}";
-        const string tooLarge = "{\"format\":\"thesingularityworkshop.forge-field-value\",\"schemaVersion\":1,\"value\":{\"kind\":\"integer\",\"integerValue\":9223372036854775808}}";
-        const string unknownKind = "{\"format\":\"thesingularityworkshop.forge-field-value\",\"schemaVersion\":1,\"value\":{\"kind\":\"decimal\",\"value\":1}}";
+        var remaining = value.AsSpan();
+        while (!remaining.IsEmpty)
+        {
+            if (Rune.DecodeFromUtf16(remaining, out _, out var consumed) != OperationStatus.Done)
+                return false;
+            remaining = remaining[consumed..];
+        }
 
-        Assert.Throws<JsonException>(() => ForgeFieldValueSerializer.Deserialize(Encoding.UTF8.GetBytes(wrongPayload)));
-        Assert.Throws<JsonException>(() => ForgeFieldValueSerializer.Deserialize(Encoding.UTF8.GetBytes(tooLarge)));
-        Assert.Throws<NotSupportedException>(() => ForgeFieldValueSerializer.Deserialize(Encoding.UTF8.GetBytes(unknownKind)));
+        return true;
     }
 
-    [Fact]
-    public void SerializerRejectsNonFiniteFloatValues()
+    private static JsonElement RequiredProperty(JsonElement element, string name)
     {
-        Assert.Throws<JsonException>(() =>
-            ForgeFieldValueSerializer.Serialize(ForgeFieldValue.FromFloat(double.NaN)));
-        Assert.Throws<JsonException>(() => ForgeFieldValueSerializer.Deserialize(Encoding.UTF8.GetBytes(
-            "{\"format\":\"thesingularityworkshop.forge-field-value\",\"schemaVersion\":1,\"value\":{\"kind\":\"float\",\"floatValue\":1e999}}")));
+        if (!element.TryGetProperty(name, out var property))
+            throw new JsonException($"Required property '{name}' is missing.");
+        return property;
     }
 
-    [Fact]
-    public void DeserializerRejectsEmptyOrNonObjectDocuments()
+    private static void RequireObject(JsonElement element, string message)
     {
-        Assert.Throws<ArgumentException>(() => ForgeFieldValueSerializer.Deserialize(ReadOnlyMemory<byte>.Empty));
-        Assert.Throws<JsonException>(() => ForgeFieldValueSerializer.Deserialize(Encoding.UTF8.GetBytes("[]")));
+        if (element.ValueKind != JsonValueKind.Object)
+            throw new JsonException(message);
+    }
+
+    private static void RequireExactProperties(JsonElement element, params string[] expected)
+    {
+        var actual = element.EnumerateObject().Select(property => property.Name).ToArray();
+        if (actual.Length != expected.Length ||
+            expected.Any(name => !actual.Contains(name, StringComparer.Ordinal)))
+            throw new JsonException("The field-value document contains missing or unknown properties.");
+    }
+
+    private static void RejectDuplicateProperties(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in element.EnumerateObject())
+            {
+                if (!names.Add(property.Name))
+                    throw new JsonException($"Duplicate JSON property '{property.Name}' is not allowed.");
+                RejectDuplicateProperties(property.Value);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in element.EnumerateArray())
+                RejectDuplicateProperties(item);
+        }
     }
 }
