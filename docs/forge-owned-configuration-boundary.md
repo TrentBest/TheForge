@@ -1,6 +1,6 @@
 # Forge-Owned Configuration and Manifest Boundary
 
-> **Status:** Partial implementation. The revisioned draft, immutable typed field-value model, schema validator, and version-1 portable Experience JSON envelope are implemented. The published MicroBundleDomain 1.0.1 dependency currently consumed by Forge does not provide the newer stable-parameter-ID API now present in upstream development source; adopting it requires an explicitly versioned dependency. Durable typed-override documents, a production MicroBundle codec, and lossless compilation into a newer runtime contract remain future work.
+> **Status:** Partial implementation. The revisioned draft, immutable typed field-value model, schema validator, and version-1 portable Experience JSON envelope are implemented. The published MicroBundleDomain 1.0.1 dependency currently consumed by Forge does not provide the newer stable-parameter-ID API now present in upstream development source; adopting it requires an explicitly versioned dependency. A versioned Forge draft-document serializer is now implemented, but file-system storage, atomic writes, provenance, stable parameter identity, schema revalidation on reload, a production MicroBundle codec, and lossless compilation into a newer runtime contract remain future work.
 
 ## Decision
 
@@ -128,3 +128,14 @@ Do not describe these future capabilities as complete merely because the schema 
 This is a reusable serialization primitive for the next Forge-owned draft-persistence increment. It is **not yet a durable project/draft store**: it does not capture Experience identity, baseline artifact, draft revision, bundle membership, or the association between typed values and MicroBundle identity. It also deliberately does not use display-name paths as stable parameter IDs, does not alter portable Experience artifact v1, and does not encode runtime configuration bytes. Those semantics remain blocked on the explicit parameter-identity contract and future draft-envelope design.
 
 Tests cover all supported kinds, nested/empty objects, Int64 extremes, deterministic round trips, strict version/format handling, duplicate and unknown members, malformed values, and non-finite float rejection.
+
+
+## Forge draft-document v1
+
+`ForgeExperienceDraftSerializer` now writes a strict version-1 Forge-owned draft document, separate from `ForgeExperienceArtifactSerializer` v1. It preserves the original baseline Experience artifact, current opaque Experience state, monotonic revision, and typed editor values grouped by MicroBundle ID and field name. Each typed value is carried as its own versioned `ForgeFieldValueSerializer` document. This keeps typed authoring intent separate from opaque runtime configuration bytes.
+
+The draft serializer restores clean, modified, and reverted draft states, including a non-zero revision after a semantic revert. It rejects duplicate JSON properties, duplicate field/bundle entries, unsupported versions, unknown/missing members, malformed Base64, invalid MicroBundle references, empty value groups, and modified content with revision zero.
+
+The document currently uses schema field names as editor-side keys because the published MicroBundleDomain package pinned by Forge does not expose the newer stable `ParameterId` API. Those names are not claimed as durable cross-version identities. The serializer does not embed the MicroBundle schema, so deserialization cannot revalidate values against current schema definitions. Consumers must reacquire the exact ID/version schema and validate before accepting restored values for further authoring or compilation.
+
+This is a **document serializer**, not a storage subsystem. Atomic file writes, locking/concurrency, provenance/history, schema migration, stable parameter-ID adoption, and runtime codec integration remain open. The format does not change portable Experience artifact v1 or define a MicroBundle payload format.
