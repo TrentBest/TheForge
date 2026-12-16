@@ -508,3 +508,10 @@ A deeper audit of the current MicroBundleDomain and Experiences development sour
 - Added a regression test proving a typed-value group cannot be restored against another version of the same MicroBundle ID.
 - Implementation commit: `077c7a28a21e861f99724d02037083fb7972a539`; test commit: `246ac900806a0f51416273b30620f0851339b717`. Exact-head .NET 10 run [#405](https://github.com/TrentBest/TheForge/actions/runs/49212129986) is queued.
 - This is bundle-level compatibility validation, not stable per-field identity or schema validation. Field names remain editor-side keys; callers still need to reacquire the exact schema and validate the restored value tree.
+
+
+## Validation repair checkpoint — 2026-12-15
+
+- Latest observed .NET run [#409](https://github.com/TrentBest/TheForge/actions/runs/49212222548) failed during compilation: `ForgeFieldValueSerializerTests.cs` had an over-escaped JSON string in the blank nested-field-name regression. Corrected in [`d85a2e5`](https://github.com/TrentBest/TheForge/commit/d85a2e5c334c21306c53c7f4f220906a522dca62); rerun exact-head validation before claiming green.
+- Latest observed Pages artifact runs [#20](https://github.com/TrentBest/TheForge/actions/runs/49212174054) and [#21](https://github.com/TrentBest/TheForge/actions/runs/49212214382) failed the static truth-marker check because the Artifact Vault did not contain the required explicit phrase `does not persist`. The page now explicitly states that the draft document does not persist files or provide atomic writes, locking, provenance, or schema revalidation. This is a documentation clarification, not an implementation change.
+- New .NET and Pages checks are required for the corrected source. No deployment, merge, rebase, retarget, package publication, or master update was performed.
