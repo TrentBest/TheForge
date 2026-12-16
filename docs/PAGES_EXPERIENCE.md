@@ -131,3 +131,11 @@ This branch may build and validate a review artifact. It must not deploy. A publ
 - This closes an ambiguity in which a typed editor-value group could otherwise be associated with a different version of the same bundle ID. It does not replace stable parameter IDs inside the schema and does not validate the value tree against a schema that is not embedded.
 - Implementation [`077c7a2`](https://github.com/TrentBest/TheForge/commit/077c7a28a21e861f99724d02037083fb7972a539); regression test [`246ac90`](https://github.com/TrentBest/TheForge/commit/246ac900806a0f51416273b30620f0851339b717). Exact-head .NET 10 run [#405](https://github.com/TrentBest/TheForge/actions/runs/49212129986) is queued.
 - Artifact Vault links are refreshed to these exact serializer/test commits. The refreshed artifact digest will be recorded after its artifact-only workflow completes.
+
+
+## Validation repair checkpoint — 2026-12-15
+
+- The first exact-head .NET validation of the strict typed-value parser regression exposed malformed C# escaping in the blank nested-field-name test literal. Corrected the test to use a valid JSON document encoded as a C# string; the test still exercises a whitespace-only object-field key and expects a structured `JsonException`. Test correction: [`d85a2e5`](https://github.com/TrentBest/TheForge/commit/d85a2e5c334c21306c53c7f4f220906a522dca62).
+- The Pages validator correctly rejected the candidate because the Artifact Vault described storage limitations without containing the validator's explicit truth marker. The page now states: “The draft document does not persist files or provide atomic writes, locking, provenance, or schema revalidation.” This is a clarification of the existing implementation boundary, not a claim that storage exists.
+- The corrected test and page are committed on `forge/native-experience-authoring`. New exact-head .NET and Pages artifact validations must complete before either result is marked green. The Pages workflow remains artifact-only and does not deploy.
+- No merge, rebase, retarget, deployment, package publication, or master update was performed.
