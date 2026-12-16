@@ -78,7 +78,7 @@ public sealed class ForgeFieldValueSerializerTests
     [Fact]
     public void DeserializerRejectsBlankNestedObjectFieldNames()
     {
-        const string blankName = "{\\"format\\":\\"thesingularityworkshop.forge-field-value\\",\\"schemaVersion\\":1,\\"value\\":{\\"kind\\":\\"object\\",\\"children\\":{\\" \\":{\\"kind\\":\\"string\\",\\"stringValue\\":\\"x\\"}}}}";
+        const string blankName = "{\"format\":\"thesingularityworkshop.forge-field-value\",\"schemaVersion\":1,\"value\":{\"kind\":\"object\",\"children\":{\" \":{\"kind\":\"string\",\"stringValue\":\"x\"}}}}";
 
         Assert.Throws<JsonException>(() =>
             ForgeFieldValueSerializer.Deserialize(Encoding.UTF8.GetBytes(blankName)));
