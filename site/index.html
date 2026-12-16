@@ -133,7 +133,7 @@ footer strong{color:var(--muted)}
   </section>
 
   <section class="station" id="vault" aria-labelledby="vault-title">
-    <div class="station-head"><div><div class="eyebrow">Station 03 / Preserve the authoring envelope</div><h2 id="vault-title">Artifact Vault</h2><p>The portable schema-v1 Experience artifact preserves Experience identity, ontology coordinates, MicroBundle identity/version, dependency/provider declarations, and opaque configuration bytes. A separate Forge draft document v1 preserves the baseline, current authored state, revision, and typed editor values. Neither format is a runtime manifest or a MicroBundle payload codec.</p></div><span class="stamp">Serializer implemented</span></div>
+    <div class="station-head"><div><div class="eyebrow">Station 03 / Preserve the authoring envelope</div><h2 id="vault-title">Artifact Vault</h2><p>The portable schema-v1 Experience artifact preserves Experience identity, ontology coordinates, MicroBundle identity/version, dependency/provider declarations, and opaque configuration bytes. A separate Forge draft document v1 preserves the baseline, current authored state, revision, and typed editor values. Neither format is a runtime manifest or a MicroBundle payload codec. The draft document does not persist files or provide atomic writes, locking, provenance, or schema revalidation.</p></div><span class="stamp">Serializer implemented</span></div>
     <div class="cols">
       <div class="panel"><div class="meta">Portable envelope · illustrative sample</div><h3>Experience artifact</h3><pre class="code" id="artifact">{
   "format": "thesingularityworkshop.experience",
