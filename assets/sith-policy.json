@@ -17,7 +17,7 @@
   ],
   "branch_count": 8,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2027-01-01T12:47:57Z",
-  "workflow_run": "https://github.com/TrentBest/TheForge/actions/runs/53140609206",
-  "triggering_commit": "467408904c11b9250433cc03bcf8234a943d7c6c"
+  "evaluated_at": "2027-01-02T11:28:50Z",
+  "workflow_run": "https://github.com/TrentBest/TheForge/actions/runs/53290986038",
+  "triggering_commit": "c0bacaf1bdcb84ff1afd6551e71c5468d2499104"
 }
